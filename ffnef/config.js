@@ -46,12 +46,19 @@ var config = {
     './images/stable-multi/factory/': 'stable',
     './images/stable-multi/sysupgrade/': 'stable',
     './images/stable-multi/other/': 'stable',
+    // Key-Firmware: gleiche Dateinamen, startet ohne Setup und mit den
+    // SSH-Schluesseln der Aktiven. Nur nach Absprache (adorfer 01.12.2026).
+    // Der Name muss zu branch_descriptions und zu ffnef.js passen.
+    './images/stable-multi-key/factory/': 'Key-Firmware',
+    './images/stable-multi-key/sysupgrade/': 'Key-Firmware',
+    './images/stable-multi-key/other/': 'Key-Firmware',
   },
   // page title
   title: 'Freifunk-Router Firmware Neanderfunk',
   // branch descriptions shown during selection
   branch_descriptions: {
     stable: 'Gut getestet, zuverlässig und stabil.',
+    'Key-Firmware': 'Startet ohne Setup, mit SSH-Schlüsseln für Fernwartung durch Neanderfunk-Aktive. Nur nach Absprache verwenden, z.B. Installationen in Projekten.',
   },
   // recommended branch will be marked during selection
   recommended_branch: 'stable',

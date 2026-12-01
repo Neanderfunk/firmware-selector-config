@@ -331,9 +331,65 @@
     anleitungAufbereiten();
   }
 
+  /* --- 4. Reihenfolge in Schritt 3 ---------------------------------------
+     app.js sortiert die Knoepfe mit einem Vergleich, der nur 0 oder 1
+     liefert, und die Verzeichnisse laden ohne feste Reihenfolge. Damit
+     stuende die Key-Firmware mal vor, mal hinter stable. Wir ordnen
+     Knoepfe und Beschreibungen nach der Reihenfolge in config.directories
+     und setzen die Key-Firmware optisch zurueck. Umgehaengt wird nur, wenn
+     die Reihenfolge nicht stimmt; sonst liefe der Beobachter im Kreis. */
+  var ZWEIGE = [];
+  if (typeof config !== 'undefined' && config.directories) {
+    Object.keys(config.directories).forEach(function (k) {
+      var z = config.directories[k];
+      if (ZWEIGE.indexOf(z) === -1) ZWEIGE.push(z);
+    });
+  }
+
+  function zweigVon(text) {
+    var bester = -1;
+    ZWEIGE.forEach(function (z, i) {
+      if (text.indexOf(z) === 0 && (bester === -1 || z.length > ZWEIGE[bester].length)) bester = i;
+    });
+    return bester === -1 ? ZWEIGE.length : bester;
+  }
+
+  function ordnen(ziel, textVon) {
+    var kinder = Array.prototype.slice.call(ziel.children);
+    var sortiert = kinder.slice().sort(function (x, y) {
+      return zweigVon(textVon(x)) - zweigVon(textVon(y));
+    });
+    for (var i = 0; i < kinder.length; i++) {
+      if (kinder[i] !== sortiert[i]) {
+        sortiert.forEach(function (e) { ziel.appendChild(e); });
+        break;
+      }
+    }
+  }
+
+  function schritt3Ordnen() {
+    var knoepfe = $('#branchselect'), texte = $('#branchdescs');
+    if (knoepfe) {
+      ordnen(knoepfe, function (e) { return e.textContent; });
+      Array.prototype.forEach.call(knoepfe.querySelectorAll('a.btn'), function (a) {
+        a.classList.toggle('ffnef-key', a.textContent.indexOf('Key-Firmware') === 0);
+      });
+    }
+    if (texte) ordnen(texte, function (e) { return e.textContent; });
+  }
+
+  function schritt3Beobachten() {
+    ['#branchselect', '#branchdescs'].forEach(function (w) {
+      var ziel = $(w);
+      if (ziel) new MutationObserver(schritt3Ordnen).observe(ziel, { childList: true });
+    });
+    schritt3Ordnen();
+  }
+
   function los() {
     /* Haengt nicht an versionen-anzeige.json, also sofort. */
     anleitungBeobachten();
+    schritt3Beobachten();
     var anfrage = new XMLHttpRequest();
     anfrage.open('GET', DATEI, true);
     anfrage.onload = function () {

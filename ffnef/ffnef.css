@@ -108,6 +108,9 @@ a:focus, a:hover { color: var(--nf-link-hover); }
 #wizard .pane-wrapper { background: var(--nf-flaeche); }
 /* Blaue Knoepfe (#009ee0): heller Text waere darauf kaum lesbar. */
 #wizard #branch-pane .btn, #wizard #type-pane .btn, #wizard #branch-pane .btn:hover, #wizard #type-pane .btn:hover { color: var(--nf-knopf-blau-text); }
+/* Key-Firmware nur nach Absprache: zurueckgenommener Knopf, Rahmen statt
+   Flaeche, damit stable der naheliegende Klick bleibt. */
+#wizard #branch-pane .btn.ffnef-key, #wizard #branch-pane .btn.ffnef-key:hover { background: transparent; border: 1px solid #009ee0; box-shadow: none; color: var(--nf-link); }
 /* Geraetezeichnungen sind fuer hellen Grund gemacht (dunkle Geraete in
    dunklem Grau): im Dunklen auf einer hellen Kachel. */
 #wizard .imagePreview .preview img { background: var(--nf-bildgrund); border-radius: 4px; }
