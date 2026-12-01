@@ -15,5 +15,11 @@
 
 stable  /var/www/download.ffnef.de/firmware/stable/
 
+# Multidomain-stable, auf Wunsch von adorfer (01.12.2026) direkt auf das
+# Release-Verzeichnis statt auf den festen Namen. Beim naechsten Release
+# hier umstellen (oder auf /firmware/stable/ffnef-multi/, sobald stable
+# auf ein Multidomain-Release zeigt). Davon liest config.js.
+stable-multi  /var/www/download.ffnef.de/firmware/stable.2025.1.3-26112715sta/ffnef-multi/
+
 # Dort liegen spaeter auch die zusammengefuehrten Verzeichnisse (Sackgassen-
 # Images fuer 4/32 im Upgrade-Baum). Auch das aendert diese Datei nicht.
