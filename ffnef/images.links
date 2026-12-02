@@ -15,12 +15,22 @@
 
 stable  /var/www/download.ffnef.de/firmware/stable/
 
-# Multidomain-stable, auf Wunsch von adorfer (01.12.2026) direkt auf das
-# Release-Verzeichnis statt auf den festen Namen. Beim naechsten Release
-# hier umstellen (oder auf /firmware/stable/ffnef-multi/, sobald stable
-# auf ein Multidomain-Release zeigt). Davon liest config.js.
-stable-multi  /var/www/download.ffnef.de/firmware/stable.2025.1.3-26112715sta/ffnef-multi/
-stable-multi-key  /var/www/download.ffnef.de/firmware/stable.2025.1.3-26112715sta/ffnef-multi-key/
+# Multidomain-stable, auf Wunsch von adorfer direkt auf das Release-
+# Verzeichnis statt auf den festen Namen. Beim naechsten Release hier
+# umstellen.
+#
+# Seit 02.12.2026 (adorfer): der zusammengefuehrte Upgrade-Baum
+# stable.2025.1.3-26120107sta-erx-sackgasse. Der hat kein ffnef-multi,
+# sondern Verzeichnisse je Domain. Die Multi-Images darin sind in jedem
+# Domainverzeichnis dieselben Dateien (gleiches ETag); je Domain
+# verschieden sind nur die Sackgassen- und ERX-Images
+# (gluon-nef-<domain>...). Die ordnet der Downloader nicht ein, weil
+# version_regex in config.js nur gluon-ffnef-<NNNNNNNN>sta- kennt; er zeigt
+# also nur die Multi-Images. 21_dias ist gewaehlt, weil die Domain
+# ueberregional ist; sichtbar wird sie nur in "Liste aller Dateien".
+# Davon liest config.js.
+stable-multi  /var/www/download.ffnef.de/firmware/stable.2025.1.3-26120107sta-erx-sackgasse/21_dias/
+stable-multi-key  /var/www/download.ffnef.de/firmware/stable.2025.1.3-26120107sta-erx-sackgasse/21_dias.key/
 
 # Dort liegen spaeter auch die zusammengefuehrten Verzeichnisse (Sackgassen-
 # Images fuer 4/32 im Upgrade-Baum). Auch das aendert diese Datei nicht.
