@@ -83,7 +83,8 @@ liefert der Server 403 statt der Dateien.
 `deploy.sh` legt zusätzlich Zeiger auf alle ausführbaren Dateien aus
 `werkzeug/` nach `/usr/local/sbin`. Die liefern nichts aus, sie laufen auf dem
 Server und werden von Hand aufgerufen: Versionsstände holen, Manifestlücken
-suchen, Cudys Zwischenfirmware spiegeln.
+suchen, Cudys Zwischenfirmware spiegeln, ein neues Firmware-Release
+einspielen (`release-einspielen.sh`, Hilfe mit `--help`).
 
     ssh firmware6.ffnef.de cudy-zwischenfirmware-spiegeln.py
 
