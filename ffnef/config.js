@@ -73,7 +73,7 @@ var config = {
   // can be set for a whole model or individual revisions
   // overwrites default values from devices_info in devices.js
   // Erzeugt von werkzeug/anleitungen-verdrahten.py aus
-  // https://routersoftware.neanderfunk.de/anleitungen/index.json (Stand gluon-rampe-installer 402307095)
+  // https://routersoftware.neanderfunk.de/anleitungen/index.json (Stand gluon-rampe-installer 1afccb52c)
   // Nicht von Hand pflegen, sondern das Werkzeug neu laufen lassen.
   devices_info: {
     "AVM": {
@@ -202,7 +202,9 @@ var config = {
       "Velop WHW03": {"v1": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw03-velop.html", "v2": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw03-v2-velop.html"},
     },
     "Mercusys": {
+      "MR3000X": {"v2": "https://routersoftware.neanderfunk.de/anleitungen/de/mercusys-mr3000x-v2.html"},
       "MR70X": {"v1": "https://routersoftware.neanderfunk.de/anleitungen/de/mercusys-mr70x-v1.html"},
+      "MR80X": {"v2": "https://routersoftware.neanderfunk.de/anleitungen/de/mercusys-mr80x-v2.html"},
       "MR90X": {"v1": "https://routersoftware.neanderfunk.de/anleitungen/de/mercusys-mr90x-v1.html"},
     },
     "Netgear": {
