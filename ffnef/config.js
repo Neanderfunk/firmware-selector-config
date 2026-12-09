@@ -73,7 +73,7 @@ var config = {
   // can be set for a whole model or individual revisions
   // overwrites default values from devices_info in devices.js
   // Erzeugt von werkzeug/anleitungen-verdrahten.py aus
-  // https://routersoftware.neanderfunk.de/anleitungen/index.json (Stand gluon-rampe-installer 1afccb52c)
+  // https://routersoftware.neanderfunk.de/anleitungen/index.json (Stand gluon-rampe-installer c5fff45a9)
   // Nicht von Hand pflegen, sondern das Werkzeug neu laufen lassen.
   devices_info: {
     "AVM": {
