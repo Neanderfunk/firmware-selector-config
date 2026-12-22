@@ -102,7 +102,7 @@ EOF
 
 # Stand von gluon-manifest-tools, gegen den dieses Skript geprueft ist
 # (-D/-k seit 96d973b0, Hash je Datei einmal seit 20be93a4).
-TOOLS_COMMIT=20be93a4dd334f85142d8fc2bf6a04879c87dee2
+TOOLS_COMMIT=4bfe049298d110a88418458cb229863bf877848a
 TOOLS_URL="https://raw.githubusercontent.com/Neanderfunk/gluon-manifest-tools/$TOOLS_COMMIT"
 
 GLUON="" SB="" SG_SB="" SG_GLUON=2021.1.2 AUSGABE="" VARIANTE=ffnef-multi
