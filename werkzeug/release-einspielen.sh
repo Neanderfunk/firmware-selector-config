@@ -71,6 +71,14 @@ AUFRUF
   -z dir      Zusatz vor der Sackgasse, mehrfach (Vorgabe:
               stable.2023.2.6-26101600sta, der ERX-Zwischenbau). -z - : keiner.
   -o name     Ausgabe des Zusammenfuehrens (Vorgabe <rel>-erx-sackgasse)
+  -d stunden  DATE der neuen Manifeste um so viele Stunden zurueckdatieren
+              (ganze Zahl 0 bis 9999, Vorgabe 0). Der stuendliche Lauf des
+              Autoupdaters (--fallback) greift erst, wenn DATE aelter als
+              PRIORITY + 1 Tage ist; mit -d 24 (bei PRIORITY=0) laden die
+              Knoten also binnen etwa einer Stunde, sobald genug
+              Unterschriften da sind. Wirkt nur, wenn Schritt 4 den Baum neu
+              baut: gibt es die Ausgabe schon, bleibt deren DATE. DATE ist
+              mit unterschrieben, spaeter aendern geht nicht.
   -v name     Variante (Vorgabe ffnef-multi)
   -a dir      wo die Archive liegen (Vorgabe /home/adorfer)
   -w dir      Firmware-Wurzel (Vorgabe /var/www/download.ffnef.de/firmware)
@@ -101,17 +109,18 @@ EOF
 }
 
 # Stand von gluon-manifest-tools, gegen den dieses Skript geprueft ist
-# (-D/-k seit 96d973b0, Hash je Datei einmal seit 20be93a4).
-TOOLS_COMMIT=4bfe049298d110a88418458cb229863bf877848a
+# (-D/-k seit 96d973b0, Hash je Datei einmal seit 20be93a4, Zusatz ohne
+# Key-Ordner auch in <domain>.key seit 4bfe0492, -d seit 3cde1e17).
+TOOLS_COMMIT=3cde1e17ac2f817707ee546f8e51abadfd881d85
 TOOLS_URL="https://raw.githubusercontent.com/Neanderfunk/gluon-manifest-tools/$TOOLS_COMMIT"
 
 GLUON="" SB="" SG_SB="" SG_GLUON=2021.1.2 AUSGABE="" VARIANTE=ffnef-multi
 ARCHIVE=/home/adorfer WURZEL=/var/www/download.ffnef.de/firmware TOOLS=""
 UMHAENGEN=0 PROBE=0 NEU_PRUEFEN=0 NUR_VERSION=0
-ZUSAETZE=() ZUSATZ_GESETZT=0
+ZUSAETZE=() ZUSATZ_GESETZT=0 ZURUECK=0
 
 [ "${1-}" = --help ] && { hilfe; exit 0; }
-while getopts "g:r:s:S:z:o:v:a:w:T:UPnVh" opt; do
+while getopts "g:r:s:S:z:o:d:v:a:w:T:UPnVh" opt; do
 	case "$opt" in
 		g) GLUON=$OPTARG ;;
 		r) SB=$OPTARG ;;
@@ -119,6 +128,7 @@ while getopts "g:r:s:S:z:o:v:a:w:T:UPnVh" opt; do
 		S) SG_GLUON=$OPTARG ;;
 		z) ZUSATZ_GESETZT=1; [ "$OPTARG" = - ] || ZUSAETZE+=("$OPTARG") ;;
 		o) AUSGABE=$OPTARG ;;
+		d) ZURUECK=$OPTARG ;;
 		v) VARIANTE=$OPTARG ;;
 		a) ARCHIVE=${OPTARG%/} ;;
 		w) WURZEL=${OPTARG%/} ;;
@@ -149,6 +159,7 @@ version
 [ "$NUR_VERSION" = 1 ] && exit 0
 
 [ -n "$GLUON" ] && [ -n "$SB" ] || { echo "-g und -r sind Pflicht (--help)." >&2; exit 2; }
+[[ "$ZURUECK" =~ ^(0|[1-9][0-9]{0,3})$ ]] || { echo "-d braucht eine ganze Zahl Stunden, 0 bis 9999 (--help)." >&2; exit 2; }
 [ "$ZUSATZ_GESETZT" = 1 ] || ZUSAETZE=(stable.2023.2.6-26101600sta)
 
 REL="stable.$GLUON-$SB"
@@ -297,12 +308,18 @@ for z in "${ZUSAETZE[@]}"; do
 	[ -d "$z" ] || ende "Zusatz $z fehlt."
 	ARGS+=(-z "$z")
 done
-ARGS+=(-z "$SG" -o "$AUSGABE")
+ARGS+=(-z "$SG" -o "$AUSGABE" -d "$ZURUECK")
 sag "   manifeste-zusammenfuehren.sh ${ARGS[*]}"
 if [ -e "$AUSGABE" ]; then
 	sag "   $AUSGABE: schon da, nicht neu erzeugt (zum Neuaufbau erst wegraeumen)"
+	if [ "$ZURUECK" != 0 ]; then
+		sag "   ACHTUNG: -d $ZURUECK bleibt WIRKUNGSLOS, DATE steht schon in den fertigen Manifesten:"
+		cat "$AUSGABE"/*/sysupgrade/*.manifest 2>/dev/null | sed -n 's/^DATE=//p' | sort \
+			| awk 'NR == 1 { a = $0 } { n = $0 } END { print "     aelteste DATE " a ", neueste " n }'
+		sag "   Fuer ein anderes DATE $AUSGABE wegraeumen oder mit -o neu bauen, danach neu unterschreiben."
+	fi
 else
-	if [ "$PROBE" = 1 ] && [ ! -d "$REL/$VARIANTE" ]; then
+	if [ "$PROBE" = 1 ] && { [ ! -d "$REL/$VARIANTE" ] || [ ! -d "$SG" ]; }; then
 		sag "   (Probelauf) Zusammenfuehren erst nach dem Auspacken moeglich"
 	else
 		bash "$TOOLS/manifeste-zusammenfuehren.sh" -n "${ARGS[@]}" > "/tmp/release-einspielen-$SB.probe.log" 2>&1 \
