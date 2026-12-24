@@ -79,11 +79,11 @@ tp-link-tl-wr741n-nd       tp-link-tl-wr741n-nd-v1
 tp-link-tl-wr941nd         tp-link-tl-wr941n-nd-v6
 tp-link-tl-wa901nd         tp-link-tl-wa901n-nd-v3
 #
-# Sonderfall: das Bildrepo haengt dem "Outdoor+" einen Bindestrich an,
-# wo das Pluszeichen weggefallen ist. Die Datei heisst wirklich so.
-ubiquiti-unifi-outdoor-plus  ubiquiti-unifiap-outdoor-
+# Seit 23.12.2026 heisst das Bild im Bildrepo ubiquiti-unifi-ap-outdoor+
+# (vorher ubiquiti-unifiap-outdoor-). Die Namen ubiquiti-unifi-ap-outdoor+
+# und ubiquiti-unifi-outdoor+ hat es damit selbst, hier fehlt nur "-plus".
+ubiquiti-unifi-outdoor-plus  ubiquiti-unifi-ap-outdoor+
 # 21.10.2026: Bild in device-pictures unter anderem Namen (router-werkstatt docs/geraetefotos.md)
-ubiquiti-unifi-outdoor+	ubiquiti-unifiap-outdoor-
 d-link-dir825	d-link-dir-825-rev-b1
 gl.inet-6416	gl-inet-6416a-v1
 gl.inet-gl-ar300m16	gl-inet-gl-ar300m16
@@ -105,7 +105,6 @@ buffalo-wzr-hp-g300nh-rtl8366s buffalo-wzr-hp-g300nh
 buffalo-wzr-hp-ag300h          buffalo-wzr-hp-ag300h-wzr-600dhp
 buffalo-wzr-600dhp             buffalo-wzr-hp-ag300h-wzr-600dhp
 ubiquiti-nanostation-loco-m-xw ubiquiti-loco-m-xw
-ubiquiti-unifi-ap-outdoor+     ubiquiti-unifiap-outdoor-
 x86-generic                    x86-generic.img
 x86-legacy                     x86-legacy.img
 x86-64                         x86-generic.img
