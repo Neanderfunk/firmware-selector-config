@@ -63,8 +63,9 @@ DANACH
 AUFRUF
   release-einspielen.sh [optionen] -g <gluon> -r <sbranch>
 
-  -g version  Gluon-Version des Release, z. B. 2025.1.3. Daraus der Name
-              stable.<version>-<sbranch> und der Feed-Ordner opkg-2025.1.x.
+  -g version  Gluon-Version des Release, z. B. 2025.1.3 oder 2026.1. Daraus
+              der Name stable.<version>-<sbranch> und aus den ersten beiden
+              Stellen der Feed-Ordner, hier opkg-2025.1.x und opkg-2026.1.x.
   -r sbranch  Release-Name des Multi-Baus, z. B. 26112715sta
   -s sbranch  Sackgassen-Lauf mitnehmen und auspacken, z. B. 24112323sackgasse
   -S version  Gluon-Version der Sackgasse (Vorgabe 2021.1.2)
@@ -160,11 +161,15 @@ version
 
 [ -n "$GLUON" ] && [ -n "$SB" ] || { echo "-g und -r sind Pflicht (--help)." >&2; exit 2; }
 [[ "$ZURUECK" =~ ^(0|[1-9][0-9]{0,3})$ ]] || { echo "-d braucht eine ganze Zahl Stunden, 0 bis 9999 (--help)." >&2; exit 2; }
+[[ "$GLUON" =~ ^([0-9]+\.[0-9]+)(\.[0-9]+)?$ ]] || { echo "-g braucht eine Gluon-Version wie 2025.1.3 oder 2026.1, nicht \"$GLUON\" (--help)." >&2; exit 2; }
+REIHE=${BASH_REMATCH[1]}
 [ "$ZUSATZ_GESETZT" = 1 ] || ZUSAETZE=(stable.2023.2.6-26101600sta)
 
 REL="stable.$GLUON-$SB"
 AUSGABE=${AUSGABE:-$REL-erx-sackgasse}
-OPKG_DIR="opkg-${GLUON%.*}.x"
+# Reihe = die ersten beiden Stellen: das erste Release einer Reihe hat keine
+# dritte (v2026.1), die Firmware fragt trotzdem opkg-2026.1.x ab.
+OPKG_DIR="opkg-$REIHE.x"
 
 sag()    { printf '%s\n' "$*"; }
 schritt(){ printf '\n== %s\n' "$*"; }
