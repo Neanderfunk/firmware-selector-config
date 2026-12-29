@@ -371,6 +371,10 @@ var config = {
       url: 'https://firmware.neanderfunk.de/firmware/stable.2025.1.3-26122313sta/ffnef-multi/factory/gluon-ffnef-26122313sta-tp-link-tl-wr902ac-v1.bin'},
   },
 
+  // devices.js: GL-MG1300 (Mango 2) steht dort auf "--ignore--", bis das Geraet
+  // am Tisch getestet ist (Buildsystem 29.12.2026). Kommentare bitte nicht in
+  // devices.js, werkzeug/versionen-anzeige.py liest die Bloecke als JSON.
+
   // Geraete ohne eigene Anleitung, VON HAND gepflegt (adorfer 22.10.2026,
   // Text Content, freifunk-content vorschlaege/selector-xiaomi-kasten.md,
   // 9a79499). Fuer Xiaomi koennen wir keine Anleitungen erzeugen. Der

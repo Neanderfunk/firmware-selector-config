@@ -202,7 +202,6 @@ var devices_recommended = {
     "GL-AR750": {"gl-ar750": "", "gl.inet-gl-ar750": ""},
     "GL-B1300": "gl.inet-gl-b1300",
     "GL-E750": "gl.inet-gl-e750",
-    // Mango 2: erst anbieten, wenn am Geraet getestet (Buildsystem 29.12.2026)
     "GL-MG1300 (Mango 2)": {"gl.inet-gl-mg1300": "--ignore--"},
     "GL-MT300a": "gl-mt300a",
     "GL-MT300n": {"gl-mt300n": "v1", "gl-mt300n-v2": "v2"},
@@ -254,7 +253,6 @@ var devices_recommended = {
     "MX4200": {"linksys-mx4200v1": "v1"},
     "MX5300": "linksys-mx5300",
     "MX5500": "linksys-mx5500",
-    // Baugleich mit WHW01, eigenes Image unter eigenem Namen
     "Velop VLP01": "linksys-vlp01",
     "Velop WHW01": "linksys-whw01",
     "Velop WHW03": {"linksys-whw03-velop": "v1", "linksys-whw03-v2-velop": "v2"},
