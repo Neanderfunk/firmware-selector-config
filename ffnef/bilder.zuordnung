@@ -109,3 +109,14 @@ x86-generic                    x86-generic.img
 x86-legacy                     x86-legacy.img
 x86-64                         x86-generic.img
 avm-fritz-box-7360-v1          avm-fritz-box-7360
+
+# --- 30.12.2026: ERX mit neuem Kernel-Layout, seit Gluon 2026.1 in stable ---
+ubiquiti-edgerouter-x-ka       ubiquiti-edgerouter-x
+ubiquiti-edgerouter-x-sfp-ka   ubiquiti-edgerouter-x-sfp
+
+# --- 30.12.2026: Routerwahl sucht das Bild jetzt unter dem genauen Namen ---
+buffalo-wzr-hp-g450h-wzr-450hp buffalo-wzr-hp-g450h
+openmesh-om2p-hs-v2            openmesh-om2p-hs
+openmesh-om2p-hs-v3            openmesh-om2p-hs
+openmesh-om2p-hs-v4            openmesh-om2p-hs
+openmesh-om5p-ac-v2            openmesh-om5p-ac
