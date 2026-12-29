@@ -398,7 +398,22 @@
     schritt3Ordnen();
   }
 
+  /* --- 5. Geraetebilder erst laden, wenn sie sichtbar werden --------------
+     app.js legt beim Start fuer jedes Modell ein Bild an, rund 370 auf
+     einmal. Die Zugriffsbremse des Servers (burst 200) wies davon etwa 80
+     mit 503 ab, dort stand dann das Ersatzbild (gemessen 30.12.2026).
+     loading muss vor src gesetzt sein, deshalb schon beim Anlegen. */
+  function bilderSpaeterLaden() {
+    var anlegen = document.createElement;
+    document.createElement = function (name) {
+      var e = anlegen.apply(document, arguments);
+      if (String(name).toLowerCase() === 'img') e.loading = 'lazy';
+      return e;
+    };
+  }
+
   function los() {
+    bilderSpaeterLaden();
     /* Haengt nicht an versionen-anzeige.json, also sofort. */
     anleitungBeobachten();
     schritt3Beobachten();
