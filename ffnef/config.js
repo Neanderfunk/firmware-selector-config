@@ -19,7 +19,7 @@ var config = {
   // see devices.js for different vendor model maps
   vendormodels: vendormodels,
   // set enabled categories of devices (see devices.js)
-  enabled_device_categories: ["recommended","ath10k_lowmem","small_kernel_part","legacy_target","8_32","16_32","broken"],
+  enabled_device_categories: ["recommended","ath10k_lowmem","small_kernel_part","legacy_target","8_32","16_32"],
   // Display a checkbox that allows to display not recommended devices.
   // This only make sense if enabled_device_categories also contains not
   // recommended devices.
