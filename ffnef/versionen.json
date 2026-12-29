@@ -1,5 +1,5 @@
 {
- "erzeugt": "2026-10-20",
+ "erzeugt": "2026-12-30",
  "erzeugt_von": "werkzeug/versionen-holen.py",
  "geraete": {
   "accton-technology-corporation-eap1024a": {
@@ -345,7 +345,9 @@
    "openwrt": [
     "v2"
    ],
-   "wir": []
+   "wir": [
+    "v2"
+   ]
   },
   "comfast-cf-wr632ax": {
    "hersteller": "COMFAST",
@@ -437,7 +439,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "cudy-ap3000": {
    "hersteller": "Cudy",
@@ -465,7 +469,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "cudy-lt300": {
    "hersteller": "Cudy",
@@ -537,7 +543,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "cudy-tr3000": {
    "hersteller": "Cudy",
@@ -582,8 +590,8 @@
   },
   "cudy-wr3000": {
    "handpflege": {
-    "erkennbar_an": "V2.x auf dem Etikett; die CPU ist mit 1.2 GHz angegeben (v1: 1.3 GHz). Vor dem Kauf: Händler, die selbst nicht wissen, welche Version sie haben, zeigen meist ein Foto der Verpackung - dort steht \"1.2GHz Dualcore\".",
-    "grund": "Anderer SoC und nur 128 MB RAM. OpenWrt unterstützt nur v1.",
+    "erkennbar_an": "V2.x auf dem Typenschild; die CPU ist mit 1.2 GHz angegeben (v1: 1.3 GHz). Vor dem Kauf: Händler, die selbst nicht wissen, welche Version sie haben, zeigen meist ein Foto der Verpackung - dort steht \"1.2GHz Dualcore\".",
+    "grund": "Grund: Anderer SoC und nur 128 MB RAM. OpenWrt unterstützt nur v1.",
     "nicht_unterstuetzt": [
      "v2"
     ],
@@ -601,8 +609,8 @@
   },
   "cudy-wr3000e": {
    "handpflege": {
-    "erkennbar_an": "V2.x auf dem Etikett; die CPU ist mit 1.2 GHz angegeben (v1: 1.3 GHz). Vor dem Kauf: Händler, die selbst nicht wissen, welche Version sie haben, zeigen meist ein Foto der Verpackung - dort steht \"1.2GHz Dualcore\".",
-    "grund": "Wie beim WR3000: anderer SoC, nur 128 MB RAM. OpenWrt unterstützt nur v1.",
+    "erkennbar_an": "V2.x auf dem Typenschild; die CPU ist mit 1.2 GHz angegeben (v1: 1.3 GHz). Vor dem Kauf: Händler, die selbst nicht wissen, welche Version sie haben, zeigen meist ein Foto der Verpackung - dort steht \"1.2GHz Dualcore\".",
+    "grund": "Grund: Wie beim WR3000: anderer SoC, nur 128 MB RAM. OpenWrt unterstützt nur v1.",
     "nicht_unterstuetzt": [
      "v2"
     ],
@@ -637,7 +645,9 @@
     "v1",
     "v1 (openwrt u-boot layout)"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "cudy-wr3000s": {
    "hersteller": "Cudy",
@@ -656,7 +666,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "cudy-x6": {
    "hersteller": "Cudy",
@@ -694,7 +706,9 @@
    "openwrt": [
     "a1"
    ],
-   "wir": []
+   "wir": [
+    "a1"
+   ]
   },
   "d-link-covr-c1200": {
    "hersteller": "D-Link",
@@ -748,7 +762,9 @@
    "openwrt": [
     "b1"
    ],
-   "wir": []
+   "wir": [
+    "b1"
+   ]
   },
   "d-link-dap-1720": {
    "hersteller": "D-Link",
@@ -782,7 +798,9 @@
    "openwrt": [
     "a1"
    ],
-   "wir": []
+   "wir": [
+    "a1"
+   ]
   },
   "d-link-dap-2695": {
    "hersteller": "D-Link",
@@ -790,7 +808,9 @@
    "openwrt": [
     "a1"
    ],
-   "wir": []
+   "wir": [
+    "a1"
+   ]
   },
   "d-link-dap-3320": {
    "hersteller": "D-Link",
@@ -1019,7 +1039,9 @@
     "a1",
     "r1"
    ],
-   "wir": []
+   "wir": [
+    "a1"
+   ]
   },
   "d-link-dir-882": {
    "hersteller": "D-Link",
@@ -1028,7 +1050,9 @@
     "a1",
     "r1"
    ],
-   "wir": []
+   "wir": [
+    "a1"
+   ]
   },
   "d-link-dir-x1550": {
    "hersteller": "D-Link",
@@ -1298,7 +1322,9 @@
     "nand",
     "nor"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "gl.inet-gl-ar750s": {
    "hersteller": "GL.iNet",
@@ -1316,7 +1342,9 @@
     "airoha phy",
     "maxlinear phy"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "gl.inet-gl-mt300n": {
    "hersteller": "GL.iNet",
@@ -1717,6 +1745,17 @@
    "wir": []
   },
   "mercusys-mr70x": {
+   "handpflege": {
+    "erkennbar_an": "„V2“ oder „Ver: 2.x“ (auch 2.30) auf dem Typenschild unter dem Router oder auf dem Karton. V1 und V1.20 sind dieselbe Hardware.",
+    "geprueft": "Versionsauswahl der Mercusys-Produktseite (V1, V1.20, V2) und OpenWrt-Releases bis 25.12.6 (nur v1); Neanderfunk/geraetedaten mercusys-mr70x-v1",
+    "grund": "Grund: noch nicht in OpenWrt. Mercusys führt V2 mit eigener Firmware; das OpenWrt-Image gilt nur für V1.",
+    "neu_pruefen_wenn": "OpenWrt ein Image mercusys_mr70x-v2 bekommt",
+    "nicht_unterstuetzt": [
+     "v2"
+    ],
+    "quelle": "https://www.mercusys.com/en/product/wifi-router/mr70x/v1/",
+    "stand": "2026-10-19"
+   },
    "hersteller": "MERCUSYS",
    "modell": "MR70X",
    "openwrt": [
@@ -1732,7 +1771,10 @@
    "openwrt": [
     "v3"
    ],
-   "wir": []
+   "wir": [
+    "v2",
+    "v3"
+   ]
   },
   "netgear-dgnd3700": {
    "hersteller": "NETGEAR",
@@ -1750,7 +1792,9 @@
     "v2",
     "v3"
    ],
-   "wir": []
+   "wir": [
+    "v2"
+   ]
   },
   "netgear-eax12": {
    "hersteller": "NETGEAR",
@@ -1758,7 +1802,9 @@
    "openwrt": [
     "v2"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "netgear-eax14": {
    "hersteller": "NETGEAR",
@@ -1775,7 +1821,9 @@
     "v2",
     "v3"
    ],
-   "wir": []
+   "wir": [
+    "v2"
+   ]
   },
   "netgear-ex6100": {
    "hersteller": "NETGEAR",
@@ -1931,7 +1979,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "netgear-rbr50": {
    "hersteller": "NETGEAR",
@@ -1939,7 +1989,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "netgear-rbs40": {
    "hersteller": "NETGEAR",
@@ -1947,7 +1999,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "netgear-rbs50": {
    "hersteller": "NETGEAR",
@@ -1955,7 +2009,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "netgear-readynas-duo": {
    "hersteller": "NETGEAR",
@@ -2042,6 +2098,7 @@
     "v2"
    ],
    "wir": [
+    "-",
     "v2"
    ]
   },
@@ -2708,7 +2765,9 @@
     "v1",
     "v1 (eu)"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "tp-link-archer-c2": {
    "hersteller": "TP-Link",
@@ -2833,7 +2892,8 @@
     "v3"
    ],
    "wir": [
-    "v1"
+    "v1",
+    "v2"
    ]
   },
   "tp-link-archer-c6u": {
@@ -2943,6 +3003,7 @@
     "v3"
    ],
    "wir": [
+    "v1",
     "v3"
    ]
   },
@@ -2985,7 +3046,8 @@
     "v2"
    ],
    "wir": [
-    "v1"
+    "v1",
+    "v2"
    ]
   },
   "tp-link-deco-m4r": {
@@ -3082,7 +3144,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "tp-link-eap615-wall": {
    "hersteller": "TP-Link",
@@ -3100,7 +3164,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "tp-link-eap623-outdoor-hd": {
    "hersteller": "TP-Link",
@@ -3174,7 +3240,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "tp-link-mr600": {
    "hersteller": "TP-Link",
@@ -3257,7 +3325,9 @@
    "openwrt": [
     "v1"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "tp-link-re365": {
    "hersteller": "TP-Link",
@@ -3275,7 +3345,9 @@
     "v2",
     "v3"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "tp-link-re455": {
    "hersteller": "TP-Link",
@@ -3402,6 +3474,7 @@
     "v3"
    ],
    "wir": [
+    "v1",
     "v3"
    ]
   },
@@ -3412,6 +3485,8 @@
     "v5"
    ],
    "wir": [
+    "v1",
+    "v2",
     "v5"
    ]
   },
@@ -3565,7 +3640,9 @@
     "v3",
     "v4"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "tp-link-tl-wr1045nd": {
    "hersteller": "TP-Link",
@@ -3591,7 +3668,9 @@
    "openwrt": [
     "v4"
    ],
-   "wir": []
+   "wir": [
+    "v1"
+   ]
   },
   "tp-link-tl-wr810n": {
    "hersteller": "TP-Link",
@@ -3609,7 +3688,9 @@
    "openwrt": [
     "v4"
    ],
-   "wir": []
+   "wir": [
+    "v2"
+   ]
   },
   "tp-link-tl-wr841hp": {
    "hersteller": "TP-Link",
@@ -3665,7 +3746,8 @@
    ],
    "wir": [
     "v1",
-    "v3"
+    "v3",
+    "v4"
    ]
   },
   "tp-link-tl-wr941hp": {
@@ -3729,7 +3811,9 @@
    "openwrt": [
     "xw"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "ubiquiti-litebeam-ac": {
    "hersteller": "Ubiquiti",
@@ -3779,7 +3863,9 @@
    "openwrt": [
     "xw"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "ubiquiti-powerbeam-5ac": {
    "hersteller": "Ubiquiti",
@@ -3837,7 +3923,9 @@
     "xm",
     "xw"
    ],
-   "wir": []
+   "wir": [
+    "-"
+   ]
   },
   "ubiquiti-unifi-ap": {
    "hersteller": "Ubiquiti",
