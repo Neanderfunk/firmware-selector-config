@@ -68,7 +68,7 @@ var config = {
   preview_pictures: 'pictures/',
   preview_pictures_ext: '.svg',
   // link to changelog
-  changelog: 'https://github.com/Neanderfunk/firmware/blob/v2023.2.x/docs/release-notes-2023.2.6.md',
+  changelog: 'https://github.com/Neanderfunk/FirmwareConfigs/releases',
   // links for instructions like flashing of certain devices (optional)
   // can be set for a whole model or individual revisions
   // overwrites default values from devices_info in devices.js
@@ -354,6 +354,21 @@ var config = {
   // den Grund und verlinkt das Problem (ffnef.js). Eintrag loeschen,
   // sobald die Anleitung zurueck ist.
   ffnef_zurueckgezogen: {
+  },
+
+  // Erstinstallation nur noch mit dem Image einer frueheren Version, VON HAND
+  // gepflegt. Gluon 2026.1 baut fuer diese Modelle kein factory-Image mehr
+  // (zu gross), sysupgrade gibt es weiter. Schluessel ist die Adresse der
+  // Anleitung (ffnef.js sieht nur den Link). Geprueft am 29.12.2026 an den
+  // Dateien: gleiche supported_devices und compat_version 1.0 in 26122313sta
+  // und 26122905sta, sysupgrade kleiner als IMAGE_SIZE. Nicht am Geraet.
+  ffnef_factory_alt: {
+    "https://routersoftware.neanderfunk.de/anleitungen/de/tp-link-archer-c6-v2-eu-ru-jp.html": {
+      version: '26122313sta',
+      url: 'https://firmware.neanderfunk.de/firmware/stable.2025.1.3-26122313sta/ffnef-multi/factory/gluon-ffnef-26122313sta-tp-link-archer-c6-v2-eu-ru-jp.bin'},
+    "https://routersoftware.neanderfunk.de/anleitungen/de/tp-link-tl-wr902ac-v1.html": {
+      version: '26122313sta',
+      url: 'https://firmware.neanderfunk.de/firmware/stable.2025.1.3-26122313sta/ffnef-multi/factory/gluon-ffnef-26122313sta-tp-link-tl-wr902ac-v1.bin'},
   },
 
   // Geraete ohne eigene Anleitung, VON HAND gepflegt (adorfer 22.10.2026,
