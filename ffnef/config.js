@@ -198,6 +198,7 @@ var config = {
       "EA6350": {"v3": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-ea6350v3.html"},
       "EA8300": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-ea8300-dallas.html",
       "MX5300": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-mx5300.html",
+      "Velop VLP01": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-vlp01.html",
       "Velop WHW01": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw01.html",
       "Velop WHW03": {"v1": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw03-velop.html", "v2": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw03-v2-velop.html"},
     },
