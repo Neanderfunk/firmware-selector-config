@@ -36,6 +36,7 @@ Abbruch also einfach noch einmal starten)
        opkg-<gluon-reihe>.x/gluon-<sbranch>  -> <rel>/packages
      Absolute Ziele: ein relatives gilt vom Ordner des Links aus, nicht vom
      aktuellen Verzeichnis (29.11.2026 so ins Leere gegangen).
+     Ab Gluon 2026.1 (apk) gilt das nur bis zur Freigabe, siehe PAKETFEEDS.
   3. Sackgasse auspacken (nur mit -s): ein Archiv je Domain und Variante,
      <domain>[-key]-<zeit>-<sackgasse-sbranch>.7z -> sackgasse.<sg-gluon>-<nr>/<domain>[-key].
      Danach muss jeder Domain-Ordner ein sysupgrade/*.manifest haben (am
@@ -55,6 +56,25 @@ Abbruch also einfach noch einmal starten)
      neuen Sackgassen-Baum. Die alten Ziele werden ausgegeben (Rueckweg).
      Die Knoten nehmen ein Update erst an, wenn die Manifeste genug
      Unterschriften tragen; Routerwahl und opkg sehen den neuen Stand sofort.
+     Ab Gluon 2026.1 ziehen dabei die Paketfeeds der ganzen Reihe mit.
+
+PAKETFEEDS JE GLUON-REIHE (nur ab 2026.1, bis 2025.1 bleibt alles je Release)
+  Knoten mit aelterem Release oder broken-Stand derselben Reihe sollen die
+  aktuellen Pakete bekommen (adorfer, 29.12.2026). Mit -U:
+    opkg-<reihe>.x/aktuell          -> Pakete dieses Release
+    opkg-<reihe>.x/gluon-<release>  -> aktuell, fuer jeden Stand der Reihe
+    modules/gluon-<release>         -> Module dieses Release, aber nur, wenn die
+                                       Kernelkennung in allen Targets des alten
+                                       Stands gleich ist. Sonst bleibt der Link,
+                                       und das Skript nennt den Baum: der darf
+                                       dann nicht weggeraeumt werden.
+  Zeigt "aktuell" schon auf einen neueren Lauf (aufgefrischt mit -A), laesst -U
+  ihn dort. Echte Ordner statt Symlinks (von Hand abgelegte Testlaeufe) fasst
+  das Skript nicht an.
+  Nur auffrischen, ohne neues Release: Paketfeeds des anderen Laufs nach
+  opkg-<reihe>.x/gluon-<lauf> legen, dann -A. Fehlt dem Lauf ein Target, das
+  bisher Pakete hatte, bricht -A ab. apk erkennt ein Update nur an der hoeheren
+  Versionsnummer des Pakets.
 
 DANACH
   Unterschreiben: manifeste-unterschreiben.sh beim Signer,
@@ -62,6 +82,7 @@ DANACH
 
 AUFRUF
   release-einspielen.sh [optionen] -g <gluon> -r <sbranch>
+  release-einspielen.sh -A [-n] [-b <sbranch>] -g <gluon> -r <lauf>
 
   -g version  Gluon-Version des Release, z. B. 2025.1.3 oder 2026.1. Daraus
               der Name stable.<version>-<sbranch> und aus den ersten beiden
@@ -88,6 +109,13 @@ AUFRUF
               entfaellt, wenn der Baum seit der letzten fehlerfreien
               unveraendert ist (Signaturen zaehlen nicht)
   -P          trotzdem neu pruefen
+  -A          nur Paketfeeds auffrischen (ab 2026.1): "aktuell" auf die Pakete
+              des Laufs -r umhaengen, sonst nichts. stable, Manifeste und die
+              Module der anderen Staende bleiben, wie sie sind.
+  -b sbranch  broken-Stand, der nicht auf dem Server liegt, z. B. 26122811bro,
+              mehrfach (ab 2026.1, mit -U oder -A): legt beide Links an. Die
+              Kernelkennung laesst sich dort nicht vergleichen, ein falsches
+              Modul lehnt apk am Knoten ab.
   -n          Probelauf: nur zeigen, was geschaehe; Zusammenfuehren nur mit -n
   -V          nur die Version ausgeben (steht auch in der ersten Zeile jedes
               Laufs): sha256 dieser Datei, dazu Commit und Datum, wenn sie
@@ -98,6 +126,7 @@ BEISPIEL (Release vom 29.11.2026)
   release-einspielen.sh -n -g 2025.1.3 -r 26112715sta -s 24112323sackgasse
   release-einspielen.sh    -g 2025.1.3 -r 26112715sta -s 24112323sackgasse
   release-einspielen.sh    -g 2025.1.3 -r 26112715sta -s 24112323sackgasse -U
+  release-einspielen.sh -A -g 2026.1 -r 26122905sta -b 26122811bro
 
 HOCHLADEN (vorher, auf dem Bauhost, je im Bauverzeichnis)
   ../ParallelBuildsystem/scripts/signup-alle --multi --lauf images-<epoche>
@@ -118,10 +147,10 @@ TOOLS_URL="https://raw.githubusercontent.com/Neanderfunk/gluon-manifest-tools/$T
 GLUON="" SB="" SG_SB="" SG_GLUON=2021.1.2 AUSGABE="" VARIANTE=ffnef-multi
 ARCHIVE=/home/adorfer WURZEL=/var/www/download.ffnef.de/firmware TOOLS=""
 UMHAENGEN=0 PROBE=0 NEU_PRUEFEN=0 NUR_VERSION=0
-ZUSAETZE=() ZUSATZ_GESETZT=0 ZURUECK=0
+ZUSAETZE=() ZUSATZ_GESETZT=0 ZURUECK=0 AUFFRISCHEN=0 BROKEN=()
 
 [ "${1-}" = --help ] && { hilfe; exit 0; }
-while getopts "g:r:s:S:z:o:d:v:a:w:T:UPnVh" opt; do
+while getopts "g:r:s:S:z:o:d:v:a:w:T:b:AUPnVh" opt; do
 	case "$opt" in
 		g) GLUON=$OPTARG ;;
 		r) SB=$OPTARG ;;
@@ -136,6 +165,8 @@ while getopts "g:r:s:S:z:o:d:v:a:w:T:UPnVh" opt; do
 		T) TOOLS=${OPTARG%/} ;;
 		U) UMHAENGEN=1 ;;
 		P) NEU_PRUEFEN=1 ;;
+		A) AUFFRISCHEN=1 ;;
+		b) BROKEN+=("$OPTARG") ;;
 		n) PROBE=1 ;;
 		V) NUR_VERSION=1 ;;
 		h) hilfe; exit 0 ;;
@@ -163,6 +194,16 @@ version
 [[ "$ZURUECK" =~ ^(0|[1-9][0-9]{0,3})$ ]] || { echo "-d braucht eine ganze Zahl Stunden, 0 bis 9999 (--help)." >&2; exit 2; }
 [[ "$GLUON" =~ ^([0-9]+\.[0-9]+)(\.[0-9]+)?$ ]] || { echo "-g braucht eine Gluon-Version wie 2025.1.3 oder 2026.1, nicht \"$GLUON\" (--help)." >&2; exit 2; }
 REIHE=${BASH_REMATCH[1]}
+# Ab 2026.1 apk statt opkg: nur dort ziehen die Paketfeeds je Reihe mit.
+APK=0; [ "${REIHE%%.*}" -ge 2026 ] && APK=1
+if [ "$AUFFRISCHEN" = 1 ] || [ "${#BROKEN[@]}" -gt 0 ]; then
+	[ "$APK" = 1 ] || { echo "-A und -b gibt es erst ab Gluon 2026.1 (--help)." >&2; exit 2; }
+	[ "$AUFFRISCHEN" = 1 ] || [ "$UMHAENGEN" = 1 ] || { echo "-b wirkt nur zusammen mit -U oder -A (--help)." >&2; exit 2; }
+	[ "$AUFFRISCHEN" = 0 ] || { [ "$UMHAENGEN" = 0 ] && [ -z "$SG_SB" ]; } || { echo "-A geht nicht zusammen mit -U oder -s (--help)." >&2; exit 2; }
+	for b in "$SB" ${BROKEN[@]+"${BROKEN[@]}"}; do
+		[[ "$b" =~ ^[0-9]{8}[a-z]+$ ]] || { echo "\"$b\" ist kein Release-Name wie 26122811bro (--help)." >&2; exit 2; }
+	done
+fi
 [ "$ZUSATZ_GESETZT" = 1 ] || ZUSAETZE=(stable.2023.2.6-26101600sta)
 
 REL="stable.$GLUON-$SB"
@@ -178,7 +219,7 @@ tu()     { if [ "$PROBE" = 1 ]; then sag "   (Probelauf) $*"; else "$@"; fi; }
 
 cd "$WURZEL" || ende "Firmware-Wurzel $WURZEL fehlt."
 [ "$PROBE" = 1 ] || [ -w . ] || ende "$WURZEL ist nicht beschreibbar (als root starten)."
-command -v 7z >/dev/null || ende "7z fehlt."
+[ "$AUFFRISCHEN" = 1 ] || command -v 7z >/dev/null || ende "7z fehlt."
 
 # Archiv in einen versteckten Ordner auspacken und erst dann umbenennen.
 # $1 Archiv, $2 Ziel; liegt im Archiv genau ein Ordner (packages/opkg) und ist
@@ -213,6 +254,161 @@ verlinken() {
 	tu ln -s -- "$ziel" "$link"
 	[ "$PROBE" = 1 ] || sag "   $link -> $ziel"
 }
+
+# ---------------------------------------------------------------- Paketfeeds je Reihe
+# Symlink setzen oder umhaengen, ohne Luecke (Umbenennen statt Loeschen und
+# Neuanlegen, Knoten fragen laufend ab). Echte Ordner bleiben stehen.
+setzen() { # $1 Link, $2 Ziel
+	local link=$1 ziel=$2 ist=""
+	[ -L "$link" ] && ist=$(readlink -- "$link")
+	if [ "$ist" = "$ziel" ]; then sag "   $link -> $ziel: schon da"; return 0; fi
+	if [ -z "$ist" ] && [ -e "$link" ]; then sag "   $link: echter Ordner, nicht angefasst"; return 0; fi
+	[ -n "$ist" ] && sag "   $link: bisher $ist  (Rueckweg: ln -sfn $ist $link)"
+	if [ "$PROBE" = 1 ]; then tu ln -sfn -- "$ziel" "$link"; return 0; fi
+	rm -f -- "$link.neu"
+	ln -s -- "$ziel" "$link.neu" && mv -Tf -- "$link.neu" "$link" || ende "$link liess sich nicht umhaengen."
+	sag "   $link -> $ziel"
+}
+
+# Nummer JJMMTTHH des Laufs aus einem Pfad, 0 wenn keine drin ist.
+nummer() { if [[ "$1" =~ -([0-9]{8})[a-z]+(/modules|/packages)?/?$ ]]; then echo "$((10#${BASH_REMATCH[1]}))"; else echo 0; fi; }
+
+# Kernelkennung (6.12.122~<32 hex>) aus einer packages.adb: alle kmods haengen
+# an kernel=<kennung>. Die Datei ist "ADB." (roh) oder "ADBd" (Deflate ohne
+# Kopf); gzip packt das mit vorgesetztem Kopf aus und meckert nur ueber die
+# fehlende Pruefsumme am Ende. Leere Ausgabe: nicht eindeutig lesbar.
+kennung() {
+	local k
+	k=$(case "$(head -c 4 -- "$1" | tr -d '\0')" in
+		ADB.) cat -- "$1" ;;
+		ADBd) { printf '\037\213\010\0\0\0\0\0\0\0'; tail -c +5 -- "$1"; } | gzip -dc 2>/dev/null ;;
+	esac | LC_ALL=C grep -aoE '[0-9]+(\.[0-9]+)+~[0-9a-f]{32}' | sort -u)
+	[ "$(printf '%s\n' "$k" | grep -c .)" = 1 ] && printf '%s' "$k"
+}
+
+# "<target>/<subtarget> <kennung>" je Target eines Modulbaums, einmal je Baum.
+declare -A KENNUNGEN=()
+kennungen_lesen() { # $1 Baum; Ergebnis in KENNUNGEN[$1]
+	local p
+	[ -n "${KENNUNGEN[$1]+x}" ] && return 0
+	KENNUNGEN[$1]=$(find -L "$1" -type f -name packages.adb -printf '%P\n' 2>/dev/null | LC_ALL=C sort \
+		| while IFS= read -r p; do printf '%s %s\n' "${p%/packages.adb}" "$(kennung "$1/$p")"; done)
+}
+
+# Passt der Modulbaum $2 fuer Knoten, deren Module bisher aus $1 kommen? Jedes
+# Target aus $1 muss in $2 mit derselben Kennung stehen. Sonst Grund in GRUND.
+module_passen() {
+	local zeile n=0 weg=0 erste=""
+	kennungen_lesen "$1"; kennungen_lesen "$2"
+	while IFS= read -r zeile; do
+		[ -n "$zeile" ] || continue
+		n=$((n + 1))
+		[ -n "${zeile#* }" ] && grep -qxF -- "$zeile" <<<"${KENNUNGEN[$2]}" && continue
+		weg=$((weg + 1)); erste=${erste:-${zeile%% *}}
+	done <<<"${KENNUNGEN[$1]}"
+	if [ "$n" = 0 ]; then GRUND="keine packages.adb in $1"; return 1; fi
+	if [ "$weg" -gt 0 ]; then GRUND="Kernelkennung in $weg von $n Targets anders, nicht lesbar oder Target fehlt (zuerst $erste)"; return 1; fi
+	GRUND="Kernelkennung in $n Targets gleich"
+}
+
+# modules/gluon-$1 auf den Baum $2 nachziehen. $3 = 1: per -b verlangt.
+module_nachziehen() {
+	local x=$1 neu=$2 verlangt=${3-0} link="modules/gluon-$1" ist="" bezug="" d
+	if [ -L "$link" ]; then
+		ist=$(readlink -- "$link")
+	elif [ -e "$link" ]; then
+		sag "   $link: echter Ordner, nicht angefasst"; return 0
+	fi
+	if [ "$ist" = "$neu" ]; then sag "   $link -> $neu: schon da"; return 0; fi
+	# Verglichen wird mit dem eigenen Baum des Stands, solange es ihn gibt,
+	# sonst mit dem, auf den der Link zeigt.
+	for d in "$WURZEL/stable.$REIHE"*-"$x"/modules; do [ -d "$d" ] && bezug=$d; done
+	if [ -z "$bezug" ] && [ "$verlangt" = 1 ]; then
+		setzen "$link" "$neu"
+		sag "     Kernelkennung nicht verglichen, $x liegt nicht auf dem Server"
+		return 0
+	fi
+	bezug=${bezug:-$ist}
+	if [ -z "$bezug" ] || [ ! -d "$bezug" ]; then
+		sag "   ACHTUNG: $link: ${ist:-kein Link}, kein Modulbaum zum Vergleichen. Nicht angefasst (mit -b $x verlangen)."
+		return 0
+	fi
+	if [ "$verlangt" != 1 ] && [ "$(nummer "$ist")" -gt "$(nummer "$neu")" ]; then
+		sag "   $link: zeigt schon auf den neueren Baum $ist, bleibt"; return 0
+	fi
+	if module_passen "$bezug" "$neu"; then
+		setzen "$link" "$neu"
+		sag "     $GRUND"
+	else
+		sag "   $link: bleibt auf ${ist:-(kein Link)}. $GRUND."
+		[ -z "$ist" ] || sag "     Diesen Baum NICHT wegraeumen."
+	fi
+}
+
+# "<target>/<subtarget>" je Target eines Paketbaums (<target>/<subtarget>/<feed>/packages.adb).
+paket_targets() { find -L "$1" -type f -name packages.adb -printf '%P\n' 2>/dev/null | sed 's|/[^/]*/packages\.adb$||' | LC_ALL=C sort -u; }
+
+# $1 Pakete, $2 Module des Laufs (absolut, $2 darf leer sein).
+feeds_umhaengen() {
+	local pakete=$1 module=$2 aktuell="$OPKG_DIR/aktuell" l x ist fehlt staende=()
+	if [ ! -d "$pakete" ]; then
+		[ "$PROBE" = 1 ] || ende "$pakete fehlt."
+		sag "   (Probelauf) Paketfeeds erst nach dem Auspacken moeglich"; return 0
+	fi
+	[ -n "$(paket_targets "$pakete")" ] || ende "$pakete enthaelt keine <target>/<subtarget>/<feed>/packages.adb."
+	[ -L "$aktuell" ] || [ ! -e "$aktuell" ] || ende "$aktuell gibt es schon und ist kein Symlink."
+	for l in "$OPKG_DIR"/gluon-*; do
+		x=${l##*/gluon-}
+		[[ "$x" =~ ^[0-9]{8}[a-z]+$ ]] || continue
+		[ "$x" = "$SB" ] || [[ " ${BROKEN[*]-} " == *" $x "* ]] || staende+=("$x")
+	done
+
+	ist=$(readlink -- "$aktuell") || ist=""
+	if [ "$AUFFRISCHEN" != 1 ] && [ -d "$aktuell" ] && [ "$(nummer "$ist")" -gt "$(nummer "$pakete")" ]; then
+		sag "   $aktuell: zeigt auf den neueren Lauf $ist, bleibt (zuruecknehmen: -A -g $GLUON -r $SB)"
+	else
+		# Verliert ein Target seine Pakete? Ein broken-Lauf hat oft nur wenige.
+		fehlt=$(for l in "$aktuell" "$OPKG_DIR"/gluon-*; do
+				[ -L "$l" ] && readlink -f -- "$l"
+			done | sort -u | while IFS= read -r l; do paket_targets "$l"; done \
+			| LC_ALL=C sort -u | LC_ALL=C comm -23 - <(paket_targets "$pakete") | tr '\n' ' ')
+		if [ -n "$fehlt" ]; then
+			[ "$AUFFRISCHEN" = 1 ] && ende "$pakete hat keine Pakete fuer: ${fehlt% }. Bisher gab es dort welche, nichts umgehaengt."
+			sag "   ACHTUNG: keine Pakete mehr fuer: ${fehlt% }"
+		fi
+		setzen "$aktuell" "$pakete"
+	fi
+	for x in "$SB" ${BROKEN[@]+"${BROKEN[@]}"} ${staende[@]+"${staende[@]}"}; do
+		setzen "$OPKG_DIR/gluon-$x" "$WURZEL/$OPKG_DIR/aktuell"
+	done
+
+	if [ -z "$module" ] || [ ! -d "$module" ]; then
+		[ "${#BROKEN[@]}" = 0 ] || sag "   ACHTUNG: $SB hat keine Module auf dem Server, fuer ${BROKEN[*]} nur den Paket-Link gesetzt."
+		return 0
+	fi
+	for x in ${BROKEN[@]+"${BROKEN[@]}"}; do
+		[ "$x" = "$SB" ] || module_nachziehen "$x" "$module" 1
+	done
+	[ "$AUFFRISCHEN" = 1 ] && return 0
+	for x in ${staende[@]+"${staende[@]}"}; do module_nachziehen "$x" "$module"; done
+}
+
+if [ "$AUFFRISCHEN" = 1 ]; then
+	schritt "Paketfeeds der Reihe $REIHE auf den Stand $SB"
+	# Entweder ein eingespieltes Release oder von Hand abgelegte Ordner.
+	pakete="$WURZEL/$REL/packages" module="$WURZEL/$REL/modules"
+	if [ ! -d "$pakete" ]; then
+		pakete="$WURZEL/$OPKG_DIR/gluon-$SB"
+		[ -d "$pakete" ] && [ ! -L "$pakete" ] || ende "keine Paketfeeds von $SB: weder $REL/packages noch ein echter Ordner $OPKG_DIR/gluon-$SB."
+	fi
+	if [ ! -d "$module" ]; then
+		module="$WURZEL/modules/gluon-$SB"
+		[ -d "$module" ] && [ ! -L "$module" ] || module=""
+	fi
+	feeds_umhaengen "$pakete" "$module"
+	schritt "Fertig. stable und Manifeste sind unveraendert."
+	exit 0
+fi
 
 # ---------------------------------------------------------------- 1. Multi
 schritt "1. Multi auspacken nach $REL/"
@@ -266,8 +462,25 @@ fi
 
 # ---------------------------------------------------------------- 2. Symlinks Feeds
 schritt "2. Symlinks fuer Module und Paketfeeds"
-verlinken "modules/gluon-$SB"     "$WURZEL/$REL/modules"
-verlinken "$OPKG_DIR/gluon-$SB"   "$WURZEL/$REL/packages"
+# Ab 2026.1 darf der Link nach einem -U schon weitergezogen sein: Pakete auf
+# "aktuell", Module auf einen anderen Baum der Reihe mit gleichem Kernel.
+ziel_m="$WURZEL/$REL/modules" ziel_p="$WURZEL/$REL/packages"
+if [ "$APK" = 1 ]; then
+	[ "$(readlink -- "$OPKG_DIR/gluon-$SB")" = "$WURZEL/$OPKG_DIR/aktuell" ] && ziel_p="$WURZEL/$OPKG_DIR/aktuell"
+	ist=$(readlink -- "modules/gluon-$SB") || ist=""
+	if [ -n "$ist" ] && [ "$ist" != "$ziel_m" ] && [ -d "$ist" ] && [ -d "$ziel_m" ]; then
+		if module_passen "$ziel_m" "$ist"; then
+			ziel_m=$ist
+		else
+			# Per -b geraten, bevor der eigene Baum da war.
+			sag "   modules/gluon-$SB zeigt auf einen fremden Baum. $GRUND."
+			setzen "modules/gluon-$SB" "$ziel_m"
+			ziel_m=""
+		fi
+	fi
+fi
+[ -z "$ziel_m" ] || verlinken "modules/gluon-$SB" "$ziel_m"
+verlinken "$OPKG_DIR/gluon-$SB"   "$ziel_p"
 
 # ---------------------------------------------------------------- 3. Sackgasse
 schritt "3. Sackgasse"
@@ -391,6 +604,10 @@ else
 	[ "$PROBE" = 1 ] || ls -d "$AUSGABE"/*/sysupgrade >/dev/null 2>&1 || ende "$AUSGABE hat keine Domain-Ordner, stable nicht umgehaengt."
 	umhaengen stable "$AUSGABE"
 	[ -n "$SG_SB" ] && umhaengen sackgasse "$SG"
+	if [ "$APK" = 1 ]; then
+		schritt "7. Paketfeeds der Reihe $REIHE nachziehen"
+		feeds_umhaengen "$WURZEL/$REL/packages" "$WURZEL/$REL/modules"
+	fi
 fi
 
 schritt "Fertig. Weitere Signaturen: manifeste-unterschreiben.sh beim Signer, dann manifest-signaturen-einspielen.sh hier. Umhaengen braucht keine neuen."
