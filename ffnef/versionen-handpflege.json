@@ -59,6 +59,27 @@
    "quelle": "https://forum.openwrt.org/t/cudy-wr3000e-cudy-wr3000-determining-version-number/243206",
    "stand": "2026-10-06"
   },
+  "linksys-mx4200v1": {
+   "nicht_unterstuetzt": [
+    "v2"
+   ],
+   "erkennbar_an": "Version auf dem Typenschild. In der OpenWrt-Datenbank steht v2 mit 1 GB RAM, v1 mit 512 MB.",
+   "grund": "Grund: Unsere Firmware gibt es nur für v1. OpenWrt baut für v2 ein eigenes Image.",
+   "quelle": "https://github.com/openwrt/openwrt/commit/46a2490e8f24a1ad47e53b0b4ee875fa3658f2c1",
+   "stand": "2026-12-29",
+   "neu_pruefen_wenn": "Gluon ein Image fuer v2 bekommt"
+  },
+  "tp-link-deco-m5": {
+   "nicht_unterstuetzt": [
+    "v1",
+    "v2"
+   ],
+   "erkennbar_an": "FCC ID, falls auf dem Typenschild angegeben: „TE7M5“ ist v1, „TE7M5V3“ ist v3.",
+   "grund": "Grund: Unsere Firmware gibt es nur für v3. OpenWrt baut für v1 und v2 eigene Images.",
+   "quelle": "https://github.com/openwrt/openwrt/commit/30ab457be5dcf693eac234856a9db393fa2be9eb",
+   "stand": "2026-12-29",
+   "neu_pruefen_wenn": "Gluon ein Image fuer v1 oder v2 bekommt"
+  },
   "mercusys-mr70x": {
    "nicht_unterstuetzt": [
     "v2"

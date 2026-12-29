@@ -61,6 +61,7 @@ var devices_recommended = {
      "TUF-AX4200Q": {"asus-tuf-ax4200q": ""},
      "TUF-AX6000": "asus-tuf-ax6000",
      "Lyra (MAP-AC2200)": "asus-lyra-map-ac2200",
+    "Lyra Mini (MAP-AC1300)": "asus-lyra-mini-map-ac1300",
      "RT-AX59U": "asus-rt-ax59u",
   },
 
@@ -201,6 +202,7 @@ var devices_recommended = {
     "GL-AR750": {"gl-ar750": "", "gl.inet-gl-ar750": ""},
     "GL-B1300": "gl.inet-gl-b1300",
     "GL-E750": "gl.inet-gl-e750",
+    "GL-MG1300 (Mango 2)": {"gl.inet-gl-mg1300": "--ignore--"},
     "GL-MT300a": "gl-mt300a",
     "GL-MT300n": {"gl-mt300n": "v1", "gl-mt300n-v2": "v2"},
     "GL-MT750": "gl-mt750",
@@ -248,8 +250,11 @@ var devices_recommended = {
     "E8450": {"linksys-e8450": "", "linksys-e8450-ubi": ""},
     "EA8300": "linksys-ea8300-dallas",
     "MR8300": "linksys-mr8300-dallas",
+    "MX4200": {"linksys-mx4200v1": "v1"},
     "MX5300": "linksys-mx5300",
-    "Velop WHW01": {"linksys-whw01": "", "linksys-vlp01": "--ignore--"},
+    "MX5500": "linksys-mx5500",
+    "Velop VLP01": "linksys-vlp01",
+    "Velop WHW01": "linksys-whw01",
     "Velop WHW03": {"linksys-whw03-velop": "v1", "linksys-whw03-v2-velop": "v2"},
   },
 
@@ -294,11 +299,17 @@ var devices_recommended = {
     "EAX15": "netgear-eax15-v2",
     "EX3700": "netgear-ex3700",
     "EX3800": "netgear-ex3800",
+    "Orbi RBR20": "netgear-rbr20",
+    "Orbi RBS20": "netgear-rbs20",
+    "Orbi RBR40": {"netgear-rbr40": "v1"},
+    "Orbi RBS40": {"netgear-rbs40": "v1"},
     "Orbi RBR50": "netgear-rbr50",
     "Orbi RBS50": "netgear-rbs50",
     "Orbi Pro SRR60": "netgear-srr60",
     "Orbi Pro SRS60": "netgear-srs60",
     "WAX218": "netgear-wax218",
+    "WAX610": "netgear-wax610",
+    "WAX610Y": "netgear-wax610y",
     "EX6100": {"netgear-ex6100v2": "v2"},
     "EX6130": "netgear-ex6130",
     "EX6150": {"netgear-ex6150": "v1", "netgear-ex6150v2": "v2"},
@@ -402,6 +413,7 @@ var devices_recommended = {
     "PA300E": "plasma-cloud-pa300e",
     "PA1200": "plasma-cloud-pa1200",
     "PA2200": "plasma-cloud-pa2200",
+    "PAX1800-Lite": "plasma-cloud-pax1800-lite",
   },
 
   "Raspberry Pi Foundation": {
@@ -453,10 +465,13 @@ var devices_recommended = {
     "CPE220": {"tp-link-cpe220": "", "tp-link-cpe220-v1.1": "--ignore--"},
     "CPE510": {"tp-link-cpe510": "", "tp-link-cpe510-520": "", "tp-link-cpe520": "--ignore--"},
     "CPE710": "tp-link-cpe710",
+    "Deco M5": {"tp-link-deco-m5-v3": "v3"},
     "EAP225-Outdoor": "tp-link-eap225-outdoor",
     "EAP613": "tp-link-eap613",
     "EAP615-Wall": "tp-link-eap615-wall",
     "EAP620 HD": "tp-link-eap620-hd",
+    "Festa F52-Outdoor": {"tp-link-f52-outdoor-v1": "v1"},
+    "Festa FR365": {"tp-link-fr365-v1": "v1"},
     "RE200": "tp-link-re200",
     "RE305": "tp-link-re305",
     "RE500": "tp-link-re500",
@@ -759,6 +774,7 @@ var devices_info = {
     "vgv7510kw22/O2 Box 6431": "https://forum.openwrt.org/t/installing-lede-u-boot-via-brnboot-web-interface-without-rs232/9857/6"
   },
   "Asus": {
+    "Lyra Mini (MAP-AC1300)": "https://github.com/openwrt/openwrt/commit/120b70a6e267a23cc7675703b311a62769abe334",
     "RT-AC51U": "https://openwrt.org/toh/asus/rt-ac51u#installation",
     "TUF-AX4200": "https://github.com/freifunk-darmstadt/projects/wiki/90-%E2%80%90-Hardware-%E2%80%90-ASUS-TUF-AX4200",
     "TUF-AX6000": "https://github.com/herbetom/openwrt-asus-filogic-factory/releases/latest",
@@ -818,6 +834,12 @@ var devices_info = {
     "JT-OR750i": "https://wiki.freifunk-stuttgart.net/technik:hardware:joy-it_jt-or750i",
   },
   "Netgear": {
+    "Orbi RBR20": "https://github.com/openwrt/openwrt/commit/251d551fa6be3d367086abb8a7f6413384cc4775",
+    "Orbi RBS20": "https://github.com/openwrt/openwrt/commit/0db1b11073af0282282e3c825a0498c19c837383",
+    "Orbi RBR40": "https://github.com/openwrt/openwrt/commit/2cb24b3f3cd89692f3c0bd137f3f560ada359bfa",
+    "Orbi RBS40": "https://github.com/openwrt/openwrt/commit/2cb24b3f3cd89692f3c0bd137f3f560ada359bfa",
+    "WAX610": "https://github.com/openwrt/openwrt/commit/a0c1c9df9746c559bcc855b5dc01c492658d8e73",
+    "WAX610Y": "https://github.com/openwrt/openwrt/commit/a0c1c9df9746c559bcc855b5dc01c492658d8e73",
     "EX3700": "https://freifunk-ingolstadt.de/installationsanleitung-fuer-netgear-wi-fi-range-extender-ex3700/",
     "EX3800": "https://freifunk-ingolstadt.de/installationsanleitung-fuer-netgear-wi-fi-range-extender-ex3700/",
     "EX6150": "https://freifunk-ingolstadt.de/eigener-freifunk-hotspot/anleitung/installationsanleitung-fuer-netgear-wi-fi-range-extender-ex6150-v2/",
@@ -852,6 +874,9 @@ var devices_info = {
     "UniFi AC Pro": "https://forum.darmstadt.freifunk.net/t/unifi-ap-erstinstallation/790",
   },
   "TP-Link": {
+    "Deco M5": "https://github.com/openwrt/openwrt/commit/30ab457be5dcf693eac234856a9db393fa2be9eb",
+    "Festa F52-Outdoor": "https://github.com/openwrt/openwrt/commit/ed5b7f0f218875d9332274c573e700efa00acc33",
+    "Festa FR365": "https://github.com/openwrt/openwrt/commit/e507398b88322a69417de47b94942ab53dae4603",
     "EAP225-Outdoor": {
       "v1": "https://git.openwrt.org/?p=openwrt/openwrt.git;a=commit;h=4f86edf477edbc0f20b5a49a69f658fa82158284",
       "v3": "https://git.openwrt.org/?p=openwrt/openwrt.git;a=commit;h=7e4de89e631aaf56be5375662b7d5ed0f27e26f6",
@@ -880,5 +905,12 @@ var devices_info = {
     "NWA50AX": "https://forum.darmstadt.freifunk.net/t/installation-nwa50ax-nwa55axe/964",
     "NWA50AX Pro": "https://git.openwrt.org/?p=openwrt/openwrt.git;a=commit;h=f0445746f6fd96fc7c5394b238153bd2ff22bc5b",
     "NWA55AXE": "https://forum.darmstadt.freifunk.net/t/installation-nwa50ax-nwa55axe/964",
+  },
+  "Linksys": {
+    "MX4200": "https://github.com/openwrt/openwrt/commit/46a2490e8f24a1ad47e53b0b4ee875fa3658f2c1",
+    "MX5500": "https://github.com/openwrt/openwrt/commit/398f4a97378e2f645badc1aef3d0e9fd76f6665d",
+  },
+  "Plasma Cloud": {
+    "PAX1800-Lite": "https://github.com/openwrt/openwrt/commit/c7c54f313425d8f05203d141d056a104ee05c512",
   },
 }

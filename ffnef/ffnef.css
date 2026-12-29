@@ -232,6 +232,10 @@ a:focus, a:hover { color: var(--nf-link-hover); }
 #wizard #type-pane .warning-deviceinfo #deviceinfo {
   margin: 0.75em 0;
 }
+#wizard #type-pane .warning-deviceinfo .ffnef-factory-alt:not([hidden]) {
+  margin-top: 0.6em;
+}
+
 #wizard #type-pane .warning-deviceinfo .btn.ffnef-anleitung-knopf {
   font-size: 1.2em;
   font-weight: bold;

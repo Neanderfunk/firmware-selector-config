@@ -68,7 +68,7 @@ var config = {
   preview_pictures: 'pictures/',
   preview_pictures_ext: '.svg',
   // link to changelog
-  changelog: 'https://github.com/Neanderfunk/firmware/blob/v2023.2.x/docs/release-notes-2023.2.6.md',
+  changelog: 'https://github.com/Neanderfunk/FirmwareConfigs/releases',
   // links for instructions like flashing of certain devices (optional)
   // can be set for a whole model or individual revisions
   // overwrites default values from devices_info in devices.js
@@ -198,6 +198,7 @@ var config = {
       "EA6350": {"v3": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-ea6350v3.html"},
       "EA8300": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-ea8300-dallas.html",
       "MX5300": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-mx5300.html",
+      "Velop VLP01": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-vlp01.html",
       "Velop WHW01": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw01.html",
       "Velop WHW03": {"v1": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw03-velop.html", "v2": "https://routersoftware.neanderfunk.de/anleitungen/de/linksys-whw03-v2-velop.html"},
     },
@@ -355,6 +356,25 @@ var config = {
   // sobald die Anleitung zurueck ist.
   ffnef_zurueckgezogen: {
   },
+
+  // Erstinstallation nur noch mit dem Image einer frueheren Version, VON HAND
+  // gepflegt. Gluon 2026.1 baut fuer diese Modelle kein factory-Image mehr
+  // (zu gross), sysupgrade gibt es weiter. Schluessel ist die Adresse der
+  // Anleitung (ffnef.js sieht nur den Link). Geprueft am 29.12.2026 an den
+  // Dateien: gleiche supported_devices und compat_version 1.0 in 26122313sta
+  // und 26122905sta, sysupgrade kleiner als IMAGE_SIZE. Nicht am Geraet.
+  ffnef_factory_alt: {
+    "https://routersoftware.neanderfunk.de/anleitungen/de/tp-link-archer-c6-v2-eu-ru-jp.html": {
+      version: '26122313sta',
+      url: 'https://firmware.neanderfunk.de/firmware/stable.2025.1.3-26122313sta/ffnef-multi/factory/gluon-ffnef-26122313sta-tp-link-archer-c6-v2-eu-ru-jp.bin'},
+    "https://routersoftware.neanderfunk.de/anleitungen/de/tp-link-tl-wr902ac-v1.html": {
+      version: '26122313sta',
+      url: 'https://firmware.neanderfunk.de/firmware/stable.2025.1.3-26122313sta/ffnef-multi/factory/gluon-ffnef-26122313sta-tp-link-tl-wr902ac-v1.bin'},
+  },
+
+  // devices.js: GL-MG1300 (Mango 2) steht dort auf "--ignore--", bis das Geraet
+  // am Tisch getestet ist (Buildsystem 29.12.2026). Kommentare bitte nicht in
+  // devices.js, werkzeug/versionen-anzeige.py liest die Bloecke als JSON.
 
   // Geraete ohne eigene Anleitung, VON HAND gepflegt (adorfer 22.10.2026,
   // Text Content, freifunk-content vorschlaege/selector-xiaomi-kasten.md,

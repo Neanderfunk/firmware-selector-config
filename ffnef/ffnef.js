@@ -284,6 +284,18 @@
     if (adresse) adresse.textContent = '';
     var grund = $('.ffnef-zurueck-grund', box);
     if (grund) grund.textContent = zurueck ? (zurueck.grund || '') : '';
+    /* Erstinstallationsimage nur noch aus einer frueheren Version
+       (config.ffnef_factory_alt, von Hand gepflegt). */
+    var alt = $('.ffnef-factory-alt', box);
+    var fruehere = (window.config && window.config.ffnef_factory_alt) || {};
+    var image = a ? fruehere[a.getAttribute('href') || ''] : null;
+    if (alt) {
+      alt.hidden = !image;
+      if (image) {
+        $('.ffnef-factory-version', alt).textContent = image.version;
+        $('.ffnef-factory-link', alt).href = image.url;
+      }
+    }
     var zusatz = $('.ffnef-ohne-zusatz', box);
     if (zusatz) zusatz.textContent = ohne ? (ohne.zusatz || '') : '';
     if (!a) return;
