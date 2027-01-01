@@ -73,6 +73,25 @@ pruefe('Aufzaehlung mit drei Gliedern',
   ffnef.aufzaehlung(['v1', 'v3', 'v4']), 'v1, v3 und v4');
 pruefe('Aufzaehlung mit einem Glied', ffnef.aufzaehlung(['v2']), 'v2');
 
+// Test-Firmware: nur dieselbe Datei, und nur wenn sie neuer ist.
+const zeile = (n) => '<a href="' + n + '">' + n + '</a>\n';
+const test = ffnef.testListe(
+  zeile('gluon-ffnef-27010103bro-tp-link-archer-c6-v2-us-sysupgrade.bin') +
+  zeile('gluon-ffnef-27010103bro-cudy-wr3000s-v1-sysupgrade.bin') +
+  zeile('gluon-nef-21_dias-24112329sackgasse-cudy-wr3000s-v1-sysupgrade.bin'));
+const key = (nr, rest) => ffnef.keyDatei(
+  'https://x.example/images/stable-multi-key/sysupgrade/gluon-ffnef-' + nr + 'sta-' + rest);
+pruefe('Test-Firmware: gleiche Datei, neuer',
+  (ffnef.testDatei(test, key('26122905', 'cudy-wr3000s-v1-sysupgrade.bin')) || {}).datei,
+  'gluon-ffnef-27010103bro-cudy-wr3000s-v1-sysupgrade.bin');
+pruefe('Test-Firmware: stable ist neuer -> nichts',
+  ffnef.testDatei(test, key('27011505', 'cudy-wr3000s-v1-sysupgrade.bin')), null);
+pruefe('Test-Firmware: c6-v2 trifft nicht c6-v2-us',
+  ffnef.testDatei(test, key('26122905', 'tp-link-archer-c6-v2-sysupgrade.bin')), null);
+pruefe('Test-Firmware: c6-v2-us trifft c6-v2-us',
+  (ffnef.testDatei(test, key('26122905', 'tp-link-archer-c6-v2-us-sysupgrade.bin')) || {}).datei,
+  'gluon-ffnef-27010103bro-tp-link-archer-c6-v2-us-sysupgrade.bin');
+
 // Ueberblick ueber den ganzen Bestand: wie viele Geraete bekommen ueberhaupt
 // einen Kasten, wenn wir annehmen, dass wir genau die erste bekannte Version
 // anbieten? Das ist keine Zusicherung, sondern eine Hausnummer.

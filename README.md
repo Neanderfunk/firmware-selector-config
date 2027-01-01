@@ -423,6 +423,29 @@ TP-Link-Recovery-Images bleibt er unberührt (die Recovery überspringt die
 ersten 0x20000 Byte). Ob ein Gerät den Bootloader anfasst, steht im Feld
 `risiko` der Anleitung, nicht im Dateinamen.
 
+### Test-Firmware in Schritt 3 (seit 01.01.2027)
+
+Ein freigegebener broken-Lauf steht als „Test-Firmware“ hinter einem Knopf mit
+Warnung, nur als Key-Variante. Name, Beschreibung und Pfad stehen in
+`config.js` (`ffnef_test`), der Warntext in `index.html`, die Logik in
+`ffnef.js`.
+
+**Bewusst nicht in `directories`:** `app.js` würde sonst auch Modelle und
+Installationsarten anbieten, die es nur im Teststand gibt, und die Tabelle
+„Firmware“ würde direkt darauf verlinken. Stattdessen sucht `ffnef.js` zur
+angezeigten Key-Datei dieselbe Datei im Teststand (gleicher Ordner, gleicher
+Name hinter der Versionsnummer) und zeigt den Knopf nur, wenn deren Nummer
+höher ist. Mit der nächsten stable verschwindet er von selbst.
+
+Auf dem Server:
+
+    release-einspielen.sh -t -n -g 2026.1 -r <lauf>   # nur zeigen
+    release-einspielen.sh -t    -g 2026.1 -r <lauf>   # auspacken, prüfen
+    release-einspielen.sh -t -U -g 2026.1 -r <lauf>   # freigeben
+
+Die Freigabe setzt nur den Symlink `broken`; ein neuer Testlauf braucht kein
+`deploy.sh`.
+
 ### Neue Seiten verdrahten: der Ablauf
 
 Die Anleitungen entstehen in `gluon-rampe-installer` und kommen erst mit dem

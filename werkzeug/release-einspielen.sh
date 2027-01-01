@@ -76,6 +76,22 @@ PAKETFEEDS JE GLUON-REIHE (nur ab 2026.1, bis 2025.1 bleibt alles je Release)
   bisher Pakete hatte, bricht -A ab. apk erkennt ein Update nur an der hoeheren
   Versionsnummer des Pakets.
 
+TESTLAUF (-t, nur ab 2026.1)
+  Ein kompletter broken-Lauf fuer die "Test-Firmware" im Downloader. Dieselben
+  vier Archive wie bei einer stable, aber eigener Baum und nichts von stable:
+    1. auspacken nach broken.<gluon>-<lauf>/{<v>,<v>-key,modules,packages}
+    2. modules/gluon-<lauf> und opkg-<reihe>.x/gluon-<lauf> verlinken
+    3. beide broken.manifest gegen die Images pruefen (sie bleiben im Baum)
+    4. nur mit -U, das ist die FREIGABE: broken -> dieser Baum. Fehlt broken,
+       wird es angelegt. Ein echter Ordner broken bricht schon am Anfang ab.
+  Kein Zusammenfuehren, stable und "aktuell" bleiben. Sollen alle Knoten der
+  Reihe (auch stable) die Pakete des Testlaufs bekommen: danach bewusst -A.
+  Knoten fragen broken/<domain>/sysupgrade ab; solche Ordner hat der Baum
+  nicht, per Autoupdater kommt ein Testlauf also nirgends hin.
+  Mit der Freigabe ziehen die Links aelterer Testlaeufe auf den neuen Baum um
+  (Module nur bei gleicher Kernelkennung). Danach nennt das Skript, was von
+  den alten Testbaeumen weg darf. Geloescht wird nichts.
+
 DANACH
   Unterschreiben: manifeste-unterschreiben.sh beim Signer,
   manifest-signaturen-einspielen.sh hier (README in diesem Ordner).
@@ -83,6 +99,7 @@ DANACH
 AUFRUF
   release-einspielen.sh [optionen] -g <gluon> -r <sbranch>
   release-einspielen.sh -A [-n] [-b <sbranch>] -g <gluon> -r <lauf>
+  release-einspielen.sh -t [-n] [-U] -g <gluon> -r <lauf>
 
   -g version  Gluon-Version des Release, z. B. 2025.1.3 oder 2026.1. Daraus
               der Name stable.<version>-<sbranch> und aus den ersten beiden
@@ -116,6 +133,8 @@ AUFRUF
               mehrfach (ab 2026.1, mit -U oder -A): legt beide Links an. Die
               Kernelkennung laesst sich dort nicht vergleichen, ein falsches
               Modul lehnt apk am Knoten ab.
+  -t          Testlauf statt Release, siehe TESTLAUF. Der Name des Laufs endet
+              auf bro, z. B. 27010103bro. Mit -U freigeben.
   -n          Probelauf: nur zeigen, was geschaehe; Zusammenfuehren nur mit -n
   -V          nur die Version ausgeben (steht auch in der ersten Zeile jedes
               Laufs): sha256 dieser Datei, dazu Commit und Datum, wenn sie
@@ -127,6 +146,8 @@ BEISPIEL (Release vom 29.11.2026)
   release-einspielen.sh    -g 2025.1.3 -r 26112715sta -s 24112323sackgasse
   release-einspielen.sh    -g 2025.1.3 -r 26112715sta -s 24112323sackgasse -U
   release-einspielen.sh -A -g 2026.1 -r 26122905sta -b 26122811bro
+  release-einspielen.sh -t    -g 2026.1 -r 27010103bro
+  release-einspielen.sh -t -U -g 2026.1 -r 27010103bro
 
 HOCHLADEN (vorher, auf dem Bauhost, je im Bauverzeichnis)
   ../ParallelBuildsystem/scripts/signup-alle --multi --lauf images-<epoche>
@@ -147,10 +168,10 @@ TOOLS_URL="https://raw.githubusercontent.com/Neanderfunk/gluon-manifest-tools/$T
 GLUON="" SB="" SG_SB="" SG_GLUON=2021.1.2 AUSGABE="" VARIANTE=ffnef-multi
 ARCHIVE=/home/adorfer WURZEL=/var/www/download.ffnef.de/firmware TOOLS=""
 UMHAENGEN=0 PROBE=0 NEU_PRUEFEN=0 NUR_VERSION=0
-ZUSAETZE=() ZUSATZ_GESETZT=0 ZURUECK=0 AUFFRISCHEN=0 BROKEN=()
+ZUSAETZE=() ZUSATZ_GESETZT=0 ZURUECK=0 AUFFRISCHEN=0 BROKEN=() TEST=0
 
 [ "${1-}" = --help ] && { hilfe; exit 0; }
-while getopts "g:r:s:S:z:o:d:v:a:w:T:b:AUPnVh" opt; do
+while getopts "g:r:s:S:z:o:d:v:a:w:T:b:tAUPnVh" opt; do
 	case "$opt" in
 		g) GLUON=$OPTARG ;;
 		r) SB=$OPTARG ;;
@@ -166,6 +187,7 @@ while getopts "g:r:s:S:z:o:d:v:a:w:T:b:AUPnVh" opt; do
 		U) UMHAENGEN=1 ;;
 		P) NEU_PRUEFEN=1 ;;
 		A) AUFFRISCHEN=1 ;;
+		t) TEST=1 ;;
 		b) BROKEN+=("$OPTARG") ;;
 		n) PROBE=1 ;;
 		V) NUR_VERSION=1 ;;
@@ -204,9 +226,18 @@ if [ "$AUFFRISCHEN" = 1 ] || [ "${#BROKEN[@]}" -gt 0 ]; then
 		[[ "$b" =~ ^[0-9]{8}[a-z]+$ ]] || { echo "\"$b\" ist kein Release-Name wie 26122811bro (--help)." >&2; exit 2; }
 	done
 fi
+if [ "$TEST" = 1 ]; then
+	[ "$APK" = 1 ] || { echo "-t gibt es erst ab Gluon 2026.1 (--help)." >&2; exit 2; }
+	[[ "$SB" =~ ^[0-9]{8}bro$ ]] || { echo "-t braucht einen broken-Lauf wie 27010103bro, nicht \"$SB\" (--help)." >&2; exit 2; }
+	[ "$AUFFRISCHEN" = 0 ] && [ -z "$SG_SB$AUSGABE" ] && [ "$ZUSATZ_GESETZT" = 0 ] && [ "$ZURUECK" = 0 ] && [ "${#BROKEN[@]}" = 0 ] \
+		|| { echo "-t geht nicht zusammen mit -A, -b, -d, -o, -s oder -z (--help)." >&2; exit 2; }
+elif [ "$AUFFRISCHEN" = 0 ] && [[ "$SB" =~ bro$ ]]; then
+	echo "$SB ist ein broken-Lauf: mit -t einspielen, nicht als stable (--help)." >&2; exit 2
+fi
 [ "$ZUSATZ_GESETZT" = 1 ] || ZUSAETZE=(stable.2023.2.6-26101600sta)
 
-REL="stable.$GLUON-$SB"
+ZWEIG=stable; [ "$TEST" = 1 ] && ZWEIG=broken
+REL="$ZWEIG.$GLUON-$SB"
 AUSGABE=${AUSGABE:-$REL-erx-sackgasse}
 # Reihe = die ersten beiden Stellen: das erste Release einer Reihe hat keine
 # dritte (v2026.1), die Firmware fragt trotzdem opkg-2026.1.x ab.
@@ -220,6 +251,8 @@ tu()     { if [ "$PROBE" = 1 ]; then sag "   (Probelauf) $*"; else "$@"; fi; }
 cd "$WURZEL" || ende "Firmware-Wurzel $WURZEL fehlt."
 [ "$PROBE" = 1 ] || [ -w . ] || ende "$WURZEL ist nicht beschreibbar (als root starten)."
 [ "$AUFFRISCHEN" = 1 ] || command -v 7z >/dev/null || ende "7z fehlt."
+# Vor dem Auspacken, nicht erst nach einer Stunde beim Umhaengen.
+[ "$TEST" = 0 ] || [ -L broken ] || [ ! -e broken ] || ende "broken ist ein echter Ordner, kein Symlink. Von Hand wegraeumen, dann noch einmal starten."
 
 # Archiv in einen versteckten Ordner auspacken und erst dann umbenennen.
 # $1 Archiv, $2 Ziel; liegt im Archiv genau ein Ordner (packages/opkg) und ist
@@ -322,7 +355,7 @@ module_nachziehen() {
 	if [ "$ist" = "$neu" ]; then sag "   $link -> $neu: schon da"; return 0; fi
 	# Verglichen wird mit dem eigenen Baum des Stands, solange es ihn gibt,
 	# sonst mit dem, auf den der Link zeigt.
-	for d in "$WURZEL/stable.$REIHE"*-"$x"/modules; do [ -d "$d" ] && bezug=$d; done
+	for d in "$WURZEL/stable.$REIHE"*-"$x"/modules "$WURZEL/broken.$REIHE"*-"$x"/modules; do [ -d "$d" ] && bezug=$d; done
 	if [ -z "$bezug" ] && [ "$verlangt" = 1 ]; then
 		setzen "$link" "$neu"
 		sag "     Kernelkennung nicht verglichen, $x liegt nicht auf dem Server"
@@ -393,13 +426,62 @@ feeds_umhaengen() {
 	for x in ${staende[@]+"${staende[@]}"}; do module_nachziehen "$x" "$module"; done
 }
 
+# ---------------------------------------------------------------- alte Testbaeume
+# Welche Links der Firmware-Wurzel enden in $1 (oder darunter)?
+zeiger_auf() {
+	local l z
+	for l in * modules/* opkg-*/*; do
+		[ -L "$l" ] || continue
+		z=$(readlink -f -- "$l") || continue
+		case "$z" in "$1"|"$1"/*) printf '%s ' "$l" ;; esac
+	done
+}
+
+# Links der aelteren Testlaeufe auf den Baum $REL nachziehen. Ohne das zeigte
+# modules/gluon-<alter lauf> fuer immer auf den alten Baum.
+alte_testlinks() {
+	local d x l
+	for d in "broken.$REIHE"*-[0-9]*bro; do
+		[ -d "$d" ] && [ ! -L "$d" ] && [ "$d" != "$REL" ] || continue
+		[ "$(nummer "$d")" -lt "$(nummer "$REL")" ] || continue
+		x=${d##*-}; l="$OPKG_DIR/gluon-$x"
+		# Nur was direkt in den alten Baum zeigt; "aktuell" gehoert -A.
+		case "$(readlink -- "$l")" in "$WURZEL/$d"/*) setzen "$l" "$WURZEL/$REL/packages" ;; esac
+		[ -L "modules/gluon-$x" ] && module_nachziehen "$x" "$WURZEL/$REL/modules"
+	done
+}
+
+# Sagen, was von den Testbaeumen weg darf. Loescht nichts.
+testbaeume_nennen() {
+	local d t echt z frei alle
+	for d in broken.*-[0-9]*bro; do
+		[ -d "$d" ] && [ ! -L "$d" ] && [ "$d" != "$REL" ] || continue
+		frei="" alle=1
+		sag "   $d:"
+		for t in "$d"/*; do
+			[ -e "$t" ] || continue
+			echt=$(readlink -f -- "$t"); z=$(zeiger_auf "$echt")
+			if [ -n "$z" ]; then alle=0; sag "     ${t##*/} wird noch gebraucht von: ${z% }"; else frei="$frei $WURZEL/$t"; fi
+		done
+		z=$(zeiger_auf "$(readlink -f -- "$d")")
+		if [ "$alle" = 1 ] && [ -z "$z" ]; then
+			sag "     wird nicht mehr gebraucht, darf weg: rm -r -- $WURZEL/$d"
+		elif [[ " $z" == *" broken "* ]]; then
+			sag "     ist der freigegebene Testlauf (broken), bleibt"
+		elif [ -n "$frei" ]; then
+			sag "     darf weg: rm -r --$frei"
+		fi
+	done
+}
+
 if [ "$AUFFRISCHEN" = 1 ]; then
 	schritt "Paketfeeds der Reihe $REIHE auf den Stand $SB"
-	# Entweder ein eingespieltes Release oder von Hand abgelegte Ordner.
+	# Ein eingespieltes Release, ein Testlauf (-t) oder von Hand abgelegte Ordner.
+	[ -d "$REL/packages" ] || [ ! -d "broken.$GLUON-$SB/packages" ] || REL="broken.$GLUON-$SB"
 	pakete="$WURZEL/$REL/packages" module="$WURZEL/$REL/modules"
 	if [ ! -d "$pakete" ]; then
 		pakete="$WURZEL/$OPKG_DIR/gluon-$SB"
-		[ -d "$pakete" ] && [ ! -L "$pakete" ] || ende "keine Paketfeeds von $SB: weder $REL/packages noch ein echter Ordner $OPKG_DIR/gluon-$SB."
+		[ -d "$pakete" ] && [ ! -L "$pakete" ] || ende "keine Paketfeeds von $SB: weder $REL/packages noch broken.$GLUON-$SB/packages noch ein echter Ordner $OPKG_DIR/gluon-$SB."
 	fi
 	if [ ! -d "$module" ]; then
 		module="$WURZEL/modules/gluon-$SB"
@@ -451,13 +533,13 @@ else
 fi
 if [ "$PROBE" != 1 ]; then
 	for v in "$VARIANTE" "$VARIANTE-key"; do
-		m="$REL/$v/sysupgrade/stable.manifest"
+		m="$REL/$v/sysupgrade/$ZWEIG.manifest"
 		[ -f "$m" ] || ende "$m fehlt."
 		grep -q -- " $SB " "$m" || ende "$m nennt $SB nicht - falsches Archiv?"
 	done
 	n=$(ls "$REL/$VARIANTE/site/domains/"*.conf 2>/dev/null | wc -l)
 	[ "$n" -gt 0 ] || ende "$REL/$VARIANTE/site/domains/*.conf fehlt (Multidomain-Bau?)."
-	sag "   $n Domains, $(grep -c sysupgrade.bin "$REL/$VARIANTE/sysupgrade/stable.manifest") Images je Variante"
+	sag "   $n Domains, $(grep -c sysupgrade.bin "$REL/$VARIANTE/sysupgrade/$ZWEIG.manifest") Images je Variante"
 fi
 
 # ---------------------------------------------------------------- 2. Symlinks Feeds
@@ -479,10 +561,21 @@ if [ "$APK" = 1 ]; then
 		fi
 	fi
 fi
+# Ein Testlauf nutzt seine eigenen Pakete. Links, die -b frueher auf einen
+# aelteren Stand gesetzt hat, ziehen um; neuere (-A, spaeterer Lauf) bleiben.
+if [ "$TEST" = 1 ] && [ -L "$OPKG_DIR/gluon-$SB" ]; then
+	ziel_p=$(readlink -- "$OPKG_DIR/gluon-$SB")
+	if [ ! -d "$ziel_p" ] || [ "$(nummer "$(readlink -f -- "$ziel_p")")" -lt "$(nummer "$REL")" ]; then
+		ziel_p="$WURZEL/$REL/packages"
+		setzen "$OPKG_DIR/gluon-$SB" "$ziel_p"
+		[ "$PROBE" = 1 ] && ziel_p=""
+	fi
+fi
 [ -z "$ziel_m" ] || verlinken "modules/gluon-$SB" "$ziel_m"
-verlinken "$OPKG_DIR/gluon-$SB"   "$ziel_p"
+[ -z "$ziel_p" ] || verlinken "$OPKG_DIR/gluon-$SB" "$ziel_p"
 
 # ---------------------------------------------------------------- 3. Sackgasse
+if [ "$TEST" = 0 ]; then
 schritt "3. Sackgasse"
 if [ -n "$SG_SB" ]; then
 	SG="sackgasse.$SG_GLUON-${SG_SB%sackgasse}"
@@ -509,6 +602,7 @@ else
 	SG=$(readlink sackgasse); SG=${SG%/}; SG=${SG#"$WURZEL/"}
 	sag "   ohne -s: bisherige Sackgasse $SG"
 fi
+fi # TEST = 0
 
 # ---------------------------------------------------------------- Werkzeuge
 if [ -z "$TOOLS" ]; then
@@ -520,6 +614,7 @@ if [ -z "$TOOLS" ]; then
 fi
 
 # ---------------------------------------------------------------- 4. Zusammenfuehren
+if [ "$TEST" = 0 ]; then
 schritt "4. Zusammenfuehren nach $AUSGABE/"
 ARGS=(-D auto -b "$REL/$VARIANTE" -k "$REL/$VARIANTE-key")
 for z in "${ZUSAETZE[@]}"; do
@@ -550,9 +645,14 @@ else
 		fi
 	fi
 fi
+fi # TEST = 0
 
 # ---------------------------------------------------------------- 5. Pruefen
-schritt "5. Pruefen (sha256 je Datei, auf firmware6 10 bis 40 Minuten)"
+# Was geprueft wird: der zusammengefuehrte Baum, beim Testlauf die beiden
+# Varianten (flache Ablage ohne Domain-Ordner).
+PRUEFEN=("$AUSGABE")
+[ "$TEST" = 1 ] && PRUEFEN=("$REL/$VARIANTE" "$REL/$VARIANTE-key")
+schritt "$([ "$TEST" = 1 ] && echo 3 || echo 5). Pruefen (sha256 je Datei, auf firmware6 10 bis 40 Minuten)"
 # Fingerabdruck des Baums ohne die Images zu lesen: jede Datei (Symlinks
 # aufgeloest) mit Groesse und Zeitstempel, dazu die Manifeste OHNE ihre
 # Signaturen. Signaturen einspielen aendert ihn also nicht, jede andere
@@ -560,24 +660,29 @@ schritt "5. Pruefen (sha256 je Datei, auf firmware6 10 bis 40 Minuten)"
 # wird nicht noch einmal geprueft (-P erzwingt es): am 01.12.2026 dauerte
 # die Pruefung 40 Minuten, und vor -U lief sie ein zweites Mal.
 fingerabdruck() {
-	{
-		find -L "$AUSGABE" -type f ! -name '*.manifest' -printf '%P %s %T@\n' | LC_ALL=C sort
-		find -L "$AUSGABE" -type f -name '*.manifest' -printf '%P\n' | LC_ALL=C sort | while IFS= read -r m; do
-			printf '== %s\n' "$m"; sed '/^---$/q' "$AUSGABE/$m"
+	local b
+	for b in "${PRUEFEN[@]}"; do
+		find -L "$b" -type f ! -name '*.manifest' -printf '%P %s %T@\n' | LC_ALL=C sort
+		find -L "$b" -type f -name '*.manifest' -printf '%P\n' | LC_ALL=C sort | while IFS= read -r m; do
+			printf '== %s\n' "$m"; sed '/^---$/q' "$b/$m"
 		done
-	} | sha256sum | cut -d' ' -f1
+	done | sha256sum | cut -d' ' -f1
 }
 STEMPEL="/var/tmp/release-einspielen-$SB.geprueft"
 if [ "$PROBE" = 1 ]; then
-	sag "   (Probelauf) manifest-pruefen.sh -b stable -K -q $AUSGABE"
+	sag "   (Probelauf) manifest-pruefen.sh -b $ZWEIG -K -q ${PRUEFEN[*]}"
 else
 	FA=$(fingerabdruck)
 	if [ "$NEU_PRUEFEN" != 1 ] && [ -s "$STEMPEL" ] && [ "$(sed -n 1p "$STEMPEL")" = "$FA" ]; then
 		sag "   fehlerfrei geprueft am $(sed -n 2p "$STEMPEL"), seitdem unveraendert (ausser Signaturen): nicht noch einmal (-P erzwingt es)"
 	else
-		bash "$TOOLS/manifest-pruefen.sh" -b stable -K -q "$AUSGABE" > "/tmp/release-einspielen-$SB.pruefen.log" 2>&1
-		rc=$?
-		tail -2 "/tmp/release-einspielen-$SB.pruefen.log" | sed 's/^/   /'
+		rc=0
+		: > "/tmp/release-einspielen-$SB.pruefen.log"
+		for b in "${PRUEFEN[@]}"; do
+			[ "$TEST" = 0 ] || sag "   $b"
+			bash "$TOOLS/manifest-pruefen.sh" -b "$ZWEIG" -K -q "$b" >> "/tmp/release-einspielen-$SB.pruefen.log" 2>&1 || rc=$?
+			tail -2 "/tmp/release-einspielen-$SB.pruefen.log" | sed 's/^/   /'
+		done
 		ohne=$(grep 'von keinem Manifest genannt' "/tmp/release-einspielen-$SB.pruefen.log" | sed 's/.*genannt: //' | sort | uniq -c | sort -rn | head -8)
 		[ -n "$ohne" ] && { sag "   ohne Manifest (je Datei: Anzahl Domain-Ordner):"; printf '%s\n' "$ohne" | sed 's/^/     /'; }
 		if [ "$rc" != 0 ]; then
@@ -591,6 +696,31 @@ else
 fi
 
 # ---------------------------------------------------------------- 6. Umhaengen
+if [ "$TEST" = 1 ]; then
+	schritt "4. Freigeben"
+	if [ "$UMHAENGEN" != 1 ]; then
+		sag "   nicht verlangt. Freigeben mit: release-einspielen.sh -t -U -g $GLUON -r $SB"
+	else
+		if [ "$PROBE" != 1 ]; then
+			for v in "$VARIANTE" "$VARIANTE-key"; do
+				sag "   $v: $(sed '1,/^---$/d' "$REL/$v/sysupgrade/broken.manifest" | grep -c .) Unterschriften"
+			done
+		fi
+		[ -L broken ] || sag "   broken gibt es noch nicht, wird angelegt"
+		setzen broken "$REL"
+		s=$(readlink -f -- stable) || s=""
+		s=$(basename -- "$s"); s=${s%-erx-sackgasse}
+		if [ "$(nummer "$s")" -ge "$(nummer "$REL")" ]; then
+			sag "   ACHTUNG: $s ist neuer als $REL, der Downloader zeigt den Testlauf nicht."
+		fi
+		schritt "5. Links aelterer Testlaeufe nachziehen"
+		alte_testlinks
+		[ "$PROBE" = 1 ] || { schritt "6. Alte Testbaeume (hier wird nichts geloescht)"; testbaeume_nennen; }
+	fi
+	schritt "Fertig. stable, Autoupdater-Baum und $OPKG_DIR/aktuell sind unveraendert."
+	[ "$UMHAENGEN" != 1 ] || sag "Pakete dieses Laufs fuer ALLE Knoten der Reihe $REIHE, auch stable: release-einspielen.sh -A -g $GLUON -r $SB"
+	exit 0
+fi
 schritt "6. Umhaengen"
 if [ "$UMHAENGEN" != 1 ]; then
 	sag "   nicht verlangt (-U). Von Hand: ln -sfn $AUSGABE stable"
@@ -607,6 +737,15 @@ else
 	if [ "$APK" = 1 ]; then
 		schritt "7. Paketfeeds der Reihe $REIHE nachziehen"
 		feeds_umhaengen "$WURZEL/$REL/packages" "$WURZEL/$REL/modules"
+	fi
+	if [ "$PROBE" != 1 ] && compgen -G 'broken.*-[0-9]*bro' >/dev/null; then
+		schritt "8. Testlaeufe (hier wird nichts geloescht)"
+		t=$(readlink -- broken) || t=""
+		if [ -n "$t" ] && [ "$(nummer "$t")" -lt "$(nummer "$REL")" ]; then
+			sag "   broken zeigt auf den aelteren Testlauf $t. Der Downloader zeigt ihn nicht mehr an."
+			sag "   Zum Aufraeumen erst: rm -- $WURZEL/broken   und dann, was hier danach frei ist."
+		fi
+		testbaeume_nennen
 	fi
 fi
 

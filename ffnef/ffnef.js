@@ -398,6 +398,103 @@
     schritt3Ordnen();
   }
 
+  /* --- Test-Firmware in Schritt 3 (config.ffnef_test) ---------------------
+     Ausgangspunkt ist der Link der Key-Firmware, den app.js gesetzt hat. Nur
+     wenn im Teststand dieselbe Datei mit hoeherer Nummer liegt, kommt ein
+     Knopf dazu, und erst nach einem Klick der Link samt Warnung. Modelle und
+     Installationsarten, die es nur im Teststand gibt, bleiben damit
+     unsichtbar, und mit der naechsten stable verschwindet der Knopf. */
+  function testListe(html) {
+    var liste = {}, re = /href="(gluon-ffnef-(\d{8})bro-([^"\/]+))"/g, t;
+    while ((t = re.exec(html))) {
+      var rest = decodeURIComponent(t[3]);
+      if (!liste[rest] || liste[rest].nummer < +t[2]) {
+        liste[rest] = { datei: decodeURIComponent(t[1]), nummer: +t[2] };
+      }
+    }
+    return liste;
+  }
+
+  /* "art" ist der Ordner (factory, sysupgrade, other), "rest" alles hinter
+     der Versionsnummer, also Geraet samt Endung. Verglichen wird der ganze
+     Rest: ...-c6-v2 trifft nie ...-c6-v2-us. */
+  function keyDatei(href) {
+    var m = /\/(factory|sysupgrade|other)\/gluon-ffnef-(\d{8})sta-([^\/]+)$/
+      .exec(decodeURIComponent(href));
+    return m ? { art: m[1], nummer: +m[2], rest: m[3] } : null;
+  }
+
+  function testDatei(liste, key) {
+    var t = Object.prototype.hasOwnProperty.call(liste, key.rest) ? liste[key.rest] : null;
+    return t && t.nummer > key.nummer ? t : null;
+  }
+
+  var testListen = {};
+  function testListeHolen(art, fertig) {
+    if (testListen[art]) { fertig(testListen[art]); return; }
+    var x = new XMLHttpRequest();
+    x.open('GET', config.ffnef_test.pfad + art + '/', true);
+    x.onload = function () {
+      testListen[art] = x.status === 200 ? testListe(x.responseText) : {};
+      fertig(testListen[art]);
+    };
+    x.send();
+  }
+
+  function testZeigen() {
+    var t = config.ffnef_test, pane = $('#branch-pane');
+    var platz = $('#ffnef-test-knopf'), link = $('#branch-experimental-dl');
+    pane.classList.remove('show-experimental-warning');
+    platz.textContent = '';
+    link.textContent = '';
+    var alt = $('#branchdescs .ffnef-test-text');
+    if (alt) alt.parentNode.removeChild(alt);
+
+    var a = $('#branchselect a.ffnef-key') ||
+      Array.prototype.filter.call(document.querySelectorAll('#branchselect a.btn'), function (e) {
+        return e.textContent.indexOf('Key-Firmware') === 0;
+      })[0];
+    var key = a ? keyDatei(a.href) : null;
+    if (!key) return;
+
+    testListeHolen(key.art, function (liste) {
+      /* Inzwischen ein anderes Geraet gewaehlt, oder schon gezeichnet? */
+      if (!document.body.contains(a) || platz.firstChild) return;
+      var fund = testDatei(liste, key);
+      if (!fund) return;
+
+      var li = el('li', 'ffnef-test-text');
+      var name = el('span', null, t.name);
+      name.id = 'branchName';
+      var text = el('span', null, ' ' + t.beschreibung);
+      text.id = 'branchDesc';
+      li.appendChild(name);
+      li.appendChild(el('br'));
+      li.appendChild(text);
+      $('#branchdescs').appendChild(li);
+
+      var knopf = el('button', 'btn', t.knopf);
+      knopf.type = 'button';
+      knopf.setAttribute('aria-expanded', 'false');
+      knopf.addEventListener('click', function () {
+        var auf = pane.classList.toggle('show-experimental-warning');
+        knopf.setAttribute('aria-expanded', String(auf));
+      });
+      platz.appendChild(knopf);
+
+      var laden = el('a', 'btn', t.name + ' (' + /\d{8}bro/.exec(fund.datei)[0] + ')');
+      laden.href = t.pfad + key.art + '/' + encodeURIComponent(fund.datei);
+      link.appendChild(laden);
+    });
+  }
+
+  function testBeobachten() {
+    var ziel = $('#branchselect');
+    if (!ziel || !$('#ffnef-test-knopf') || !(window.config && config.ffnef_test)) return;
+    new MutationObserver(testZeigen).observe(ziel, { childList: true });
+    testZeigen();
+  }
+
   /* --- 5. Geraetebilder erst laden, wenn sie sichtbar werden --------------
      app.js legt beim Start fuer jedes Modell ein Bild an, rund 370 auf
      einmal. Die Zugriffsbremse des Servers (burst 200) wies davon etwa 80
@@ -417,6 +514,7 @@
     /* Haengt nicht an versionen-anzeige.json, also sofort. */
     anleitungBeobachten();
     schritt3Beobachten();
+    testBeobachten();
     var anfrage = new XMLHttpRequest();
     anfrage.open('GET', DATEI, true);
     anfrage.onload = function () {
@@ -434,7 +532,8 @@
   /* Nur fuer die Pruefung ohne Browser. Im Browser gibt es kein module. */
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = { aussagen: aussagen, aufzaehlung: aufzaehlung,
-                       nachVersion: nachVersion };
+                       nachVersion: nachVersion, testListe: testListe,
+                       keyDatei: keyDatei, testDatei: testDatei };
     return;
   }
 

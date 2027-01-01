@@ -31,5 +31,10 @@ stable  /var/www/download.ffnef.de/firmware/stable/
 stable-multi  /var/www/download.ffnef.de/firmware/stable/21_dias/
 stable-multi-key  /var/www/download.ffnef.de/firmware/stable/21_dias.key/
 
+# Test-Firmware (seit 01.01.2027): broken zeigt auf den zuletzt freigegebenen
+# Testlauf broken.<gluon>-<lauf>/ (release-einspielen.sh -t ... -U). Fehlt
+# broken, warnt deploy.sh nur, und der Downloader zeigt keinen Testknopf.
+test-multi-key  /var/www/download.ffnef.de/firmware/broken/ffnef-multi-key/
+
 # Dort liegen spaeter auch die zusammengefuehrten Verzeichnisse (Sackgassen-
 # Images fuer 4/32 im Upgrade-Baum). Auch das aendert diese Datei nicht.

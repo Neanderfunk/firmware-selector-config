@@ -60,6 +60,18 @@ var config = {
     stable: 'Gut getestet, zuverlässig und stabil.',
     'Key-Firmware': 'Startet ohne Setup, mit SSH-Schlüsseln für Fernwartung durch Neanderfunk-Aktive. Nur nach Absprache verwenden, z.B. Installationen in Projekten.',
   },
+  // Test-Firmware: ein freigegebener broken-Lauf, nur die Key-Variante
+  // (adorfer 01.01.2027). Steht bewusst NICHT in directories: app.js wuerde
+  // sonst auch Modelle und Installationsarten anbieten, die es nur im
+  // Teststand gibt, und die Tabelle "Firmware" direkt darauf verlinken.
+  // ffnef.js zeigt den Knopf nur, wenn es zur Key-Datei dieselbe Datei im
+  // Teststand gibt und der neuer ist. Der Warntext steht in index.html.
+  ffnef_test: {
+    pfad: './images/test-multi-key/',
+    name: 'Test-Firmware',
+    knopf: 'Test-Firmware anzeigen',
+    beschreibung: 'Vorabversion, noch nicht freigegeben. Nur nach Absprache. Startet ohne Setup, mit SSH-Schlüsseln für Fernzugriff durch Neanderfunk-Aktive.',
+  },
   // recommended branch will be marked during selection
   recommended_branch: 'stable',
   // experimental branches (show a warning for these branches)
